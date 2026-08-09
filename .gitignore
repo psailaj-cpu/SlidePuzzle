@@ -1,0 +1,7 @@
+# macOS
+.DS_Store
+
+# Swift Playgrounds / Xcode local state
+**/*.xcuserdatad/
+**/xcuserdata/
+.swiftpm/xcode/
