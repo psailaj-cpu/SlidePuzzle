@@ -26,4 +26,11 @@ enum PuzzleMode: Equatable, Hashable, Codable {
         case .image: return "Picture"
         }
     }
+
+    var iconName: String {
+        switch self {
+        case .numbers: return "number"
+        case .image: return "photo.fill"
+        }
+    }
 }

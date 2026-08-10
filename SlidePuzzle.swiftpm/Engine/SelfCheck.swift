@@ -39,6 +39,8 @@ enum SelfCheck {
             }
         }
 
+        checkProgression { condition, message in expect(condition, message) }
+
         if failures.isEmpty {
             print("[SelfCheck] ✅ all logic checks passed")
         } else {
@@ -48,6 +50,52 @@ enum SelfCheck {
         }
         #endif
     }
+
+    #if DEBUG
+    /// Progression logic: star monotonicity, catalog integrity, and unlock gating.
+    private static func checkProgression(_ expect: (Bool, String) -> Void) {
+        let all = LevelCatalog.all
+        expect(all.count == LevelCatalog.worlds * LevelCatalog.levelsPerWorld,
+               "catalog: unexpected level count \(all.count)")
+        expect(all.map(\.id) == Array(1...max(all.count, 1)),
+               "catalog: level ids must be contiguous 1...N")
+        expect(all.allSatisfy { $0.parMoves > 0 && $0.parSeconds > 0 },
+               "catalog: every level needs positive par")
+
+        // Star rating is monotonic in moves (fewer moves never lowers stars).
+        let par = 80, parSec = 100
+        var previous = 4
+        for moves in stride(from: 1, through: 400, by: 3) {
+            let s = StarRating.stars(moves: moves, seconds: 10, parMoves: par, parSeconds: parSec)
+            expect(s >= 1 && s <= 3, "stars: out of range (\(s)) at moves \(moves)")
+            expect(s <= previous, "stars: not monotonic at moves \(moves)")
+            previous = s
+        }
+        expect(StarRating.stars(moves: par, seconds: 5, parMoves: par, parSeconds: parSec) == 3,
+               "stars: solving at par should be 3 stars")
+
+        // Unlock gating on an isolated defaults suite (never touches real progress).
+        let suite = "com.slidepuzzle.selfcheck"
+        let defaults = UserDefaults(suiteName: suite) ?? .standard
+        defaults.removePersistentDomain(forName: suite)
+        let store = ProgressStore(defaults: defaults)
+
+        guard let l1 = LevelCatalog.level(id: 1), let l2 = LevelCatalog.level(id: 2) else {
+            expect(false, "catalog: missing levels 1/2"); return
+        }
+        expect(store.isUnlocked(l1), "unlock: level 1 should start unlocked")
+        expect(!store.isUnlocked(l2), "unlock: level 2 should start locked")
+
+        _ = store.record(level: l1, moves: l1.parMoves, seconds: 5)
+        expect(store.isUnlocked(l2), "unlock: level 2 should unlock after L1 completion")
+
+        if let gated = LevelCatalog.all.first(where: { $0.requiredStars > store.totalStars }) {
+            expect(!store.isUnlocked(gated), "unlock: star-gated world should stay locked")
+        }
+
+        defaults.removePersistentDomain(forName: suite)
+    }
+    #endif
 
     // MARK: - Independent verifiers (used only by the self-check)
 

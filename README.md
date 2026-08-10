@@ -1,39 +1,61 @@
 # Slide Puzzle
 
-A native **SwiftUI** sliding-puzzle game for **iPhone and iPad**, packaged as a
-**Swift Playgrounds App Playground** so you can build and run it **directly on an
-iPad — no Mac and no Xcode required**.
+A native **SwiftUI** arcade sliding-puzzle game for **iPhone and iPad**, packaged
+as a **Swift Playgrounds App Playground** so you can build and run it **directly
+on an iPad — no Mac and no Xcode required**.
 
-- **Two modes:** classic numbered 15-puzzle, and picture puzzles.
+## Features
+
+- **Adventure campaign** — 18 levels across 3 worlds, with **star ratings**
+  (1–3 per solve), a **points score**, sequential unlocks, and **star-gated
+  worlds**.
+- **Quick Play** — free choice of mode, artwork, and grid size, with best scores.
+- **Two puzzle types:** classic numbered 15-puzzle and picture puzzles.
 - **Three sizes:** 3×3 (Easy), 4×4 (Medium), 5×5 (Hard).
-- Move counter, live timer, per-mode/-difficulty best scores, haptics, spring-animated slides, and a win celebration.
-- **Solvable by construction** — every shuffle is reachable by legal moves, so no puzzle is ever impossible.
-- **No binary assets** — puzzle artwork is generated procedurally at runtime, so the whole app is plain Swift source.
+- **Juicy modern look** — animated glowing backdrop, chunky glossy tiles, springy
+  slides, confetti + animated stars on a win.
+- **Audio** — procedural chiptune sound effects and a background music loop, with
+  a **Settings** screen (music / SFX / haptics toggles + volume). Drop in your own
+  music track anytime (see below).
+- **Solvable by construction** — every shuffle is reachable by legal moves, so no
+  puzzle is ever impossible.
+- **Asset-free** — all art and audio are generated in code, so the whole app is
+  plain Swift source that runs instantly.
 
 ---
 
 ## Build & run on iPad (no Mac)
 
 1. **Install** the free **Swift Playgrounds** app from the App Store on your iPad.
-2. **Get the project onto the iPad.** Any of:
+2. **Get the project onto the iPad** (either):
    - **Working Copy** (a Git client for iPad): clone this repository.
-   - Or download the repo as a ZIP, unzip in the **Files** app / **iCloud Drive**.
+   - Or download the repo as a ZIP and unzip it in the **Files** app / **iCloud Drive**.
 3. **Open** the `SlidePuzzle.swiftpm` folder in **Swift Playgrounds**.
 4. Tap **▶ Run**. It builds and launches on the iPad. Edit and re-run live.
 
-Later, you can submit to the App Store straight from Swift Playgrounds (**Upload to App Store Connect**) — still no Mac needed (requires an Apple Developer Program membership).
-
 ## Testing on iPhone
 
-Swift Playgrounds runs on iPad/Mac, not iPhone, so you can't build on the phone —
-but the app is universal, so the iPhone layout is still easy to check:
-
+Swift Playgrounds runs on iPad/Mac, not iPhone, but the app is universal:
 - **Free & instant:** on the iPad, put the running app into **Split View / Slide
-  Over** to force a compact (iPhone-like) width. This exercises the exact same
-  adaptive layout the iPhone uses.
+  Over** to force a compact (iPhone-like) width — the same adaptive layout the
+  iPhone uses.
 - **On a physical iPhone:** upload from Swift Playgrounds to **App Store Connect**,
-  then install **TestFlight** on the iPhone and run the real build. Requires the
-  **Apple Developer Program (~$99/yr)**. No Mac needed at any step.
+  then install **TestFlight** on the iPhone. Requires the **Apple Developer
+  Program (~$99/yr)**. No Mac needed at any step.
+
+---
+
+## Adding your own music track (optional)
+
+Music is procedural by default. To use a real looping track instead, add an audio
+file named **`theme`** (`.m4a`, `.mp3`, `.wav`, or `.caf`) to the app bundle —
+in Swift Playgrounds, drag it into the project. `AudioEngine` prefers a bundled
+`theme.*` file and loops it; if none is present it falls back to the generated
+chiptune loop. Everything downstream (SFX, settings, volume) already works with
+either source.
+
+Audio uses the `.playback` session category, so it's audible even when the ring/
+silent switch is on. Turn any of music / SFX / haptics off in **Settings**.
 
 ---
 
@@ -41,15 +63,16 @@ but the app is universal, so the iPhone layout is still easy to check:
 
 Swift Playgrounds doesn't run XCTest, so the core rules are checked by
 `SelfCheck`, which runs automatically at launch in DEBUG builds. Watch the
-console for a line like:
+console for:
 
 ```
 [SelfCheck] ✅ all logic checks passed
 ```
 
-It verifies move legality, win detection, and that 1,000 shuffles per size are
-all valid permutations, never pre-solved, and **provably solvable** (via an
-independent inversion-parity test).
+It verifies move legality, win detection, that 1,000 shuffles per size are all
+valid, unsolved, and **provably solvable** (independent inversion-parity test),
+and the progression rules — star ratings are monotonic, the level catalog is
+well-formed, and unlock/gating behaves.
 
 ---
 
@@ -58,32 +81,35 @@ independent inversion-parity test).
 ```
 SlidePuzzle.swiftpm/
 ├── Package.swift              # App Playground manifest (iOS 17, iPhone + iPad)
-├── App/SlidePuzzleApp.swift   # @main entry; runs SelfCheck at launch
+├── App/SlidePuzzleApp.swift   # @main; runs SelfCheck + starts audio
 ├── Models/                    # Pure logic — no UIKit
 │   ├── Board.swift            #   tiles, blank, move legality, isSolved
-│   ├── Difficulty.swift       #   3×3 / 4×4 / 5×5
-│   ├── PuzzleMode.swift       #   .numbers / .image(artwork)
-│   ├── PuzzleArtwork.swift    #   procedural artwork descriptions
-│   ├── BestScore.swift        #   fewest moves + fastest time
-│   └── GameConfig.swift       #   navigation payload
+│   ├── Difficulty.swift · PuzzleMode.swift · PuzzleArtwork.swift
+│   ├── Level.swift · LevelCatalog.swift · StarRating.swift · LevelResult.swift
+│   ├── BestScore.swift · GameConfig.swift
 ├── Engine/
 │   ├── ShuffleGenerator.swift #   solvable shuffle via random legal moves
-│   ├── GameViewModel.swift    #   @Observable: board + timer + win/persist
+│   ├── GameViewModel.swift    #   @Observable: board, timer, audio/haptics, win
 │   └── SelfCheck.swift        #   DEBUG on-device correctness checks
 ├── Services/
-│   ├── ScoreStore.swift       #   best scores in UserDefaults
-│   ├── ImageSlicer.swift      #   center-crop + slice a UIImage into tiles
-│   └── PuzzleImageFactory.swift #  render gradient artwork procedurally
-├── Support/                   # small extensions (hex colors, time formatting)
-└── Views/                     # HomeView, GameView, BoardView, TileView, WinOverlay
+│   ├── ScoreStore.swift · ProgressStore.swift   # persistence (UserDefaults)
+│   ├── ImageSlicer.swift · PuzzleImageFactory.swift
+│   ├── AudioEngine.swift · SoundSynth.swift      # procedural audio
+│   ├── Settings.swift · Haptics.swift
+├── Support/                   # Theme tokens, hex colors, time formatting
+└── Views/
+    ├── RootHomeView.swift · LevelSelectView.swift · LevelNodeView.swift
+    ├── QuickPlayView.swift · GameView.swift · BoardView.swift · TileView.swift
+    ├── WinOverlay.swift · SettingsView.swift
+    └── AnimatedBackground.swift · ConfettiView.swift · StarRatingView.swift
+        · JuicyButtonStyle.swift · StatPill.swift
 ```
 
-The game logic in `Models/` and `Engine/ShuffleGenerator.swift` imports no UIKit,
-so it stays independently testable.
+Game logic in `Models/` and `Engine/ShuffleGenerator.swift` imports no UIKit, so
+it stays independently testable.
 
 ## Using real photos later
 
-Picture mode currently uses procedurally generated gradient artwork so the repo
-stays asset-free. To use real images, add them to an asset catalog (or the photo
-library) and hand a `UIImage` to `ImageSlicer.slice(_:into:)` — everything
+Picture mode uses procedurally generated artwork. To use real images, add them to
+the bundle and hand a `UIImage` to `ImageSlicer.slice(_:into:)` — everything
 downstream already works with any `UIImage`.

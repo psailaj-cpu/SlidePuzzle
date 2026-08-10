@@ -11,7 +11,7 @@ struct BoardView: View {
     /// Called with the tapped tile's current board index.
     let onTap: (Int) -> Void
 
-    private let spacing: CGFloat = 4
+    private let spacing: CGFloat = 6
 
     /// `positionOfHome[h]` is the current board index of the tile whose home is `h`.
     private var positionOfHome: [Int] {
@@ -29,8 +29,12 @@ struct BoardView: View {
             let tile = (side - spacing * CGFloat(n + 1)) / CGFloat(n)
 
             ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(.thinMaterial)
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(Theme.surface)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .strokeBorder(Theme.hairline, lineWidth: 1)
+                    )
                     .frame(width: side, height: side)
 
                 ForEach(0..<(n * n - 1), id: \.self) { home in
@@ -48,7 +52,9 @@ struct BoardView: View {
             }
             .frame(width: side, height: side)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-            .animation(.spring(response: 0.28, dampingFraction: 0.74), value: board.tiles)
+            .scaleEffect(board.isSolved ? 1.02 : 1)
+            .animation(.spring(response: 0.32, dampingFraction: 0.68), value: board.tiles)
+            .animation(.spring(response: 0.4, dampingFraction: 0.6), value: board.isSolved)
         }
         .aspectRatio(1, contentMode: .fit)
     }
