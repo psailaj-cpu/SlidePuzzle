@@ -10,7 +10,10 @@ final class AudioEngine {
     enum SoundEffect: Hashable { case slide, tap, illegal, win, unlock }
 
     private let engine = AVAudioEngine()
-    private let format = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 1)!
+    private let format = AVAudioFormat(commonFormat: .pcmFormatFloat32,
+                                       sampleRate: 44_100,
+                                       channels: 1,
+                                       interleaved: false)
 
     private var sfxPlayers: [AVAudioPlayerNode] = []
     private var sfxIndex = 0
