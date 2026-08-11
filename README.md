@@ -12,8 +12,9 @@ on an iPad — no Mac and no Xcode required**.
 - **Quick Play** — free choice of mode, artwork, and grid size, with best scores.
 - **Two puzzle types:** classic numbered 15-puzzle and picture puzzles.
 - **Three sizes:** 3×3 (Easy), 4×4 (Medium), 5×5 (Hard).
-- **Juicy modern look** — animated glowing backdrop, chunky glossy tiles, springy
-  slides, confetti + animated stars on a win.
+- **Chunky arcade look** — a design imported from Claude Design: dark navy +
+  gold palette, near-black outlines with hard "3D" offset shadows, hue-cycled
+  tiles, springy slides, confetti + animated stars on a win.
 - **Audio** — procedural chiptune sound effects and a background music loop, with
   a **Settings** screen (music / SFX / haptics toggles + volume). Drop in your own
   music track anytime (see below).
@@ -102,8 +103,12 @@ SlidePuzzle.swiftpm/
     ├── QuickPlayView.swift · GameView.swift · BoardView.swift · TileView.swift
     ├── WinOverlay.swift · SettingsView.swift
     └── AnimatedBackground.swift · ConfettiView.swift · StarRatingView.swift
-        · JuicyButtonStyle.swift · StatPill.swift
+        · ArcadeButtonStyle.swift · ArcadeControls.swift · ScreenChrome.swift
+        · StatPill.swift
 ```
+
+The look follows a design imported from Claude Design (the `Theme.swift` tokens +
+the `.chunky()` modifier drive the whole chunky-arcade skin).
 
 Game logic in `Models/` and `Engine/ShuffleGenerator.swift` imports no UIKit, so
 it stays independently testable.

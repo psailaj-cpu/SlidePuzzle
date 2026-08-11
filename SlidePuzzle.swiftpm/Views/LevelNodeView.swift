@@ -1,46 +1,43 @@
 import SwiftUI
 
-/// A single level tile on the Adventure map: number + mode icon + earned stars,
-/// or a lock when not yet available.
+/// A single level tile on the Adventure map: a hue-colored chunky square with a
+/// number (or a lock), and an earned-stars row beneath.
 struct LevelNodeView: View {
     let level: Level
     let stars: Int
     let locked: Bool
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 5) {
             ZStack {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(locked ? AnyShapeStyle(Theme.surfaceStrong) : AnyShapeStyle(Theme.primaryButton))
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(locked ? Theme.locked : Theme.hueColor(level.indexInWorld - 1))
+                    .aspectRatio(1, contentMode: .fit)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .fill(Theme.gloss).blendMode(.softLight)
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .strokeBorder(Theme.outline, lineWidth: 2.5)
                     )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .strokeBorder(Color.white.opacity(0.2), lineWidth: 1)
-                    )
+                    .shadow(color: Theme.outline, radius: 0, x: 0, y: locked ? 0 : 3)
 
                 if locked {
                     Image(systemName: "lock.fill")
-                        .font(.system(size: 26))
-                        .foregroundStyle(Theme.textSecondary)
+                        .font(.system(size: 15))
+                        .foregroundStyle(Theme.textTertiary)
                 } else {
-                    VStack(spacing: 2) {
-                        Text("\(level.indexInWorld)")
-                            .font(Theme.rounded(30, .heavy))
-                            .foregroundStyle(.white)
-                        Image(systemName: level.mode.iconName)
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(.white.opacity(0.85))
-                    }
+                    Text("\(level.indexInWorld)")
+                        .font(Theme.display(19))
+                        .foregroundStyle(Theme.darkOnBright)
                 }
             }
-            .aspectRatio(1, contentMode: .fit)
-            .shadow(color: .black.opacity(locked ? 0 : 0.3), radius: 6, y: 4)
 
-            StarRatingView(earned: stars, size: 11, spacing: 3)
-                .opacity(locked ? 0.25 : 1)
+            HStack(spacing: 2) {
+                ForEach(0..<3, id: \.self) { i in
+                    Image(systemName: i < stars ? "star.fill" : "star")
+                        .font(.system(size: 9))
+                        .foregroundStyle(i < stars ? Theme.gold : Color.white.opacity(0.15))
+                }
+            }
+            .opacity(locked ? 0.25 : 1)
         }
     }
 }

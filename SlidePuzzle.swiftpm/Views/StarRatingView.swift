@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// Shows 0–3 stars. When `animated` is true the earned stars pop in one at a
-/// time (with a bounce, a chime, and a haptic); otherwise the rating is shown
-/// statically — used both in the win overlay and, small, on level nodes.
+/// Shows 0–3 stars in the design's gold-with-glow style. When `animated`, the
+/// earned stars pop in one at a time (with a chime + haptic).
 struct StarRatingView: View {
     let earned: Int
     var total: Int = 3
@@ -21,10 +20,9 @@ struct StarRatingView: View {
                 let filled = i < displayed
                 Image(systemName: filled ? "star.fill" : "star")
                     .font(.system(size: size))
-                    .foregroundStyle(filled ? AnyShapeStyle(Theme.accent)
-                                            : AnyShapeStyle(Color.white.opacity(0.22)))
+                    .foregroundStyle(filled ? Theme.gold : Color.white.opacity(0.15))
+                    .shadow(color: filled ? Theme.gold.opacity(0.7) : .clear, radius: 10)
                     .scaleEffect(filled ? 1 : 0.85)
-                    .shadow(color: filled ? Theme.accent.opacity(0.6) : .clear, radius: 8)
                     .symbolEffect(.bounce, value: displayed == i + 1)
                     .animation(.spring(response: 0.3, dampingFraction: 0.5), value: displayed)
             }

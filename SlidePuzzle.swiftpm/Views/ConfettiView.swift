@@ -7,10 +7,7 @@ private struct Confetti {
     var size: CGFloat
     var color: Color
 
-    static let palette: [Color] = [
-        Theme.blobB, Theme.blobC, Theme.accent, Theme.good,
-        Color(hex: "#8B5CF6"), Color(hex: "#F97316")
-    ]
+    static let palette: [Color] = Theme.tileHues + [Theme.gold]
 
     static func random() -> Confetti {
         Confetti(
@@ -21,7 +18,7 @@ private struct Confetti {
             rot0: Double.random(in: 0...(2 * .pi)),
             vrot: Double.random(in: -6...6),
             size: CGFloat.random(in: 7...13),
-            color: palette.randomElement() ?? Theme.accent
+            color: palette.randomElement() ?? Theme.gold
         )
     }
 }

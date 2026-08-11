@@ -1,9 +1,9 @@
 import SwiftUI
 import UIKit
 
-/// A single play session: animated backdrop, HUD, board, controls, win overlay.
-/// Handles both Quick Play and Adventure (a `Level` with par, stars, and a
-/// "Next Level" flow that reloads this same view in place).
+/// A single play session (design screen 04): header, HUD pills, board, and a
+/// New Shuffle button, with a win overlay. Handles Quick Play and Adventure
+/// (a `Level` with par/stars and an in-place "Next Level" flow).
 struct GameView: View {
     @Environment(ProgressStore.self) private var progress
     @Environment(\.dismiss) private var dismiss
@@ -23,14 +23,18 @@ struct GameView: View {
             AnimatedBackground()
 
             VStack(spacing: 16) {
+                header
                 hud
                 BoardView(board: vm.board, mode: vm.mode, pieces: pieces) { index in
                     vm.tapTile(at: index)
                 }
-                .frame(maxWidth: 620, maxHeight: 620)
+                .frame(maxWidth: 560, maxHeight: 560)
                 controls
             }
-            .padding()
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 16)
+            .frame(maxWidth: 600)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             if vm.status == .won {
@@ -38,8 +42,7 @@ struct GameView: View {
                     .transition(.opacity.combined(with: .scale(scale: 0.94)))
             }
         }
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .navigationBar)
         .animation(.spring(response: 0.35, dampingFraction: 0.82), value: vm.status)
         .task(id: config) { buildPiecesIfNeeded() }
     }
@@ -49,33 +52,42 @@ struct GameView: View {
         return "\(vm.mode.title) · \(vm.difficulty.gridLabel)"
     }
 
-    private var hud: some View {
-        HStack(spacing: 10) {
-            StatPill(icon: "arrow.up.arrow.down", label: "Moves", value: "\(vm.moveCount)")
-            StatPill(icon: "clock", label: "Time", value: vm.formattedElapsed)
-            if let par = vm.parMoves {
-                StatPill(icon: "target", label: "Par", value: "\(par)")
-            }
-            Spacer()
-            if let fullImage {
-                Image(uiImage: fullImage)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 46, height: 46)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.hairline, lineWidth: 1))
-                    .accessibilityLabel("Target picture")
+    private var header: some View {
+        ZStack {
+            Text(title)
+                .font(Theme.display(15))
+                .foregroundStyle(Theme.textPrimary)
+                .frame(maxWidth: .infinity)
+            HStack {
+                ArcadeBackButton { dismiss() }
+                Spacer()
+                if let fullImage {
+                    Image(uiImage: fullImage)
+                        .resizable().scaledToFill()
+                        .frame(width: 36, height: 36)
+                        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(Theme.outline, lineWidth: 2))
+                        .accessibilityLabel("Target picture")
+                }
             }
         }
-        .frame(maxWidth: 620)
+    }
+
+    private var hud: some View {
+        HStack(spacing: 8) {
+            StatPill(dot: Theme.gold, label: "Moves", value: "\(vm.moveCount)", compact: true, stretch: true)
+            StatPill(dot: Theme.blue, label: "Time", value: vm.formattedElapsed, compact: true, stretch: true)
+            if let par = vm.parMoves {
+                StatPill(dot: Theme.green, label: "Par", value: "\(par)", compact: true, stretch: true)
+            }
+        }
     }
 
     private var controls: some View {
         Button { vm.restart() } label: {
-            Label("New Shuffle", systemImage: "shuffle")
+            Label("New Shuffle", systemImage: "arrow.triangle.2.circlepath")
         }
-        .buttonStyle(JuicyButtonStyle(kind: .secondary))
-        .frame(maxWidth: 620)
+        .buttonStyle(ArcadeButtonStyle(kind: .dark, depth: 4, radius: 14, fontSize: 14))
     }
 
     @ViewBuilder private var winOverlay: some View {

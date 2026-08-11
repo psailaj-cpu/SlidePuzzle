@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Free-choice play: pick mode, artwork, and difficulty, then start. Best scores
-/// for the chosen combination are shown from `ScoreStore`.
+/// Free-choice play (design screen 03): mode, artwork, and difficulty pickers in
+/// chunky cards, best score, and a red Play button.
 struct QuickPlayView: View {
     private enum ModeChoice: String, CaseIterable, Identifiable {
         case numbers, picture
@@ -10,6 +10,8 @@ struct QuickPlayView: View {
     }
 
     @Environment(ScoreStore.self) private var scoreStore
+    @Environment(\.dismiss) private var dismiss
+
     @State private var modeChoice: ModeChoice = .numbers
     @State private var artwork: PuzzleArtwork = .default
     @State private var difficulty: Difficulty = .medium
@@ -21,71 +23,83 @@ struct QuickPlayView: View {
     var body: some View {
         ZStack {
             AnimatedBackground()
-            ScrollView {
-                VStack(spacing: 20) {
-                    section("Mode") {
-                        Picker("Mode", selection: $modeChoice) {
-                            ForEach(ModeChoice.allCases) { Text($0.title).tag($0) }
+            VStack(spacing: 0) {
+                header
+                ScrollView {
+                    VStack(spacing: 16) {
+                        LabeledCard(title: "Mode") {
+                            ArcadeSegmented(options: ModeChoice.allCases, title: { $0.title }, selection: $modeChoice)
                         }
-                        .pickerStyle(.segmented)
-                    }
-                    if modeChoice == .picture {
-                        section("Picture") { artworkPicker }
-                    }
-                    section("Difficulty") {
-                        Picker("Difficulty", selection: $difficulty) {
-                            ForEach(Difficulty.allCases) { level in
-                                Text("\(level.title) · \(level.gridLabel)").tag(level)
-                            }
+                        if modeChoice == .picture {
+                            LabeledCard(title: "Picture") { artworkPicker }
                         }
-                        .pickerStyle(.segmented)
+                        LabeledCard(title: "Difficulty") {
+                            ArcadeSegmented(options: Difficulty.allCases,
+                                            title: { "\($0.title) · \($0.gridLabel)" },
+                                            selection: $difficulty)
+                        }
+                        LabeledCard(title: "Your best") { bestScore }
+                        playButton.padding(.top, 4)
                     }
-                    section("Your best") { bestScore }
-                    playButton
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 8)
+                    .padding(.bottom, 24)
+                    .frame(maxWidth: 520)
+                    .frame(maxWidth: .infinity)
                 }
-                .padding()
-                .frame(maxWidth: 560)
-                .frame(maxWidth: .infinity)
             }
         }
-        .navigationTitle("Quick Play")
-        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .navigationBar)
     }
 
-    private func section<Content: View>(_ title: String, @ViewBuilder _ content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(title)
-                .font(Theme.rounded(15, .bold))
-                .foregroundStyle(Theme.textSecondary)
-            content()
+    private var header: some View {
+        HStack(spacing: 14) {
+            ArcadeBackButton { dismiss() }
+            Text("Quick Play").font(Theme.display(19)).foregroundStyle(Theme.textPrimary)
+            Spacer()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .card()
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+        .padding(.bottom, 6)
     }
 
     private var artworkPicker: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 12) {
                 ForEach(PuzzleArtwork.all) { art in
-                    ArtworkSwatch(artwork: art, isSelected: art == artwork)
-                        .onTapGesture { artwork = art }
+                    let selected = art == artwork
+                    VStack(spacing: 5) {
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(Color(hex: art.startHex))
+                            .frame(width: 54, height: 54)
+                            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .strokeBorder(Theme.outline, lineWidth: 2.5))
+                            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .strokeBorder(Theme.gold, lineWidth: selected ? 2.5 : 0)
+                                .padding(-4))
+                        Text(art.name)
+                            .font(Theme.label(10, .semibold))
+                            .foregroundStyle(selected ? Theme.textPrimary : Theme.textSecondary)
+                    }
+                    .contentShape(Rectangle())
+                    .onTapGesture { artwork = art; Haptics.shared.tap(); AudioEngine.shared.play(.tap) }
                 }
             }
             .padding(.vertical, 4)
+            .padding(.horizontal, 2)
         }
     }
 
     @ViewBuilder private var bestScore: some View {
         if let best = scoreStore.bestScore(mode: puzzleMode, difficulty: difficulty) {
-            HStack(spacing: 12) {
-                StatPill(icon: "arrow.up.arrow.down", label: "Moves", value: "\(best.fewestMoves)")
-                StatPill(icon: "clock", label: "Time", value: best.fastestSeconds.asClock)
+            HStack(spacing: 10) {
+                StatPill(dot: Theme.gold, label: "Moves", value: "\(best.fewestMoves)")
+                StatPill(dot: Theme.blue, label: "Time", value: best.fastestSeconds.asClock)
                 Spacer()
             }
         } else {
             Text("No record yet — solve one to set it!")
-                .font(.subheadline)
+                .font(Theme.label(13, .semibold))
                 .foregroundStyle(Theme.textSecondary)
         }
     }
@@ -94,35 +108,6 @@ struct QuickPlayView: View {
         NavigationLink(value: GameConfig(mode: puzzleMode, difficulty: difficulty)) {
             Label("Play", systemImage: "play.fill")
         }
-        .buttonStyle(JuicyButtonStyle())
-        .padding(.top, 4)
-    }
-}
-
-/// A selectable artwork thumbnail in the picture picker.
-private struct ArtworkSwatch: View {
-    let artwork: PuzzleArtwork
-    let isSelected: Bool
-
-    var body: some View {
-        VStack(spacing: 6) {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(LinearGradient(
-                    colors: [Color(hex: artwork.startHex), Color(hex: artwork.endHex)],
-                    startPoint: .topLeading, endPoint: .bottomTrailing))
-                .frame(width: 64, height: 64)
-                .overlay(
-                    Image(systemName: artwork.symbolName)
-                        .font(.system(size: 26, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.9))
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .strokeBorder(Theme.accent, lineWidth: isSelected ? 3 : 0)
-                )
-            Text(artwork.name)
-                .font(.caption2)
-                .foregroundStyle(isSelected ? Theme.textPrimary : Theme.textSecondary)
-        }
+        .buttonStyle(ArcadeButtonStyle(kind: .red))
     }
 }

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The home hub: Adventure and Quick Play entry points, a stars/score banner,
-/// and a Settings sheet. Owns the app's `NavigationStack` and destinations.
+/// The home hub (design screen 01): logo, stars/score banner, and the two big
+/// arcade buttons. Owns the app's NavigationStack and destinations.
 struct RootHomeView: View {
     private enum Route: Hashable { case adventure, quickPlay }
 
@@ -12,25 +12,25 @@ struct RootHomeView: View {
         NavigationStack {
             ZStack {
                 AnimatedBackground()
-                VStack(spacing: 22) {
-                    header
-                    banner
-                    NavigationLink(value: Route.adventure) {
-                        Label("Adventure", systemImage: "map.fill")
-                    }
-                    .buttonStyle(JuicyButtonStyle())
 
-                    NavigationLink(value: Route.quickPlay) {
-                        Label("Quick Play", systemImage: "bolt.fill")
+                VStack(spacing: 0) {
+                    HStack {
+                        Spacer()
+                        gearButton
                     }
-                    .buttonStyle(JuicyButtonStyle(kind: .secondary))
-
                     Spacer()
+                    logo
+                    banner.padding(.top, 24)
+                    Spacer()
+                    buttons
                 }
-                .padding()
-                .frame(maxWidth: 520)
+                .padding(.horizontal, 26)
+                .padding(.top, 16)
+                .padding(.bottom, 8)
+                .frame(maxWidth: 460)
                 .frame(maxWidth: .infinity)
             }
+            .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .adventure: LevelSelectView()
@@ -40,38 +40,79 @@ struct RootHomeView: View {
             .navigationDestination(for: GameConfig.self) { config in
                 GameView(config: config)
             }
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { showSettings = true } label: {
-                        Image(systemName: "gearshape.fill")
-                    }
-                }
-            }
             .sheet(isPresented: $showSettings) { SettingsView() }
         }
         .preferredColorScheme(.dark)
     }
 
-    private var header: some View {
-        VStack(spacing: 10) {
-            Image(systemName: "square.grid.3x3.fill")
-                .font(.system(size: 60))
-                .foregroundStyle(Theme.primaryButton)
-                .shadow(color: Theme.blobB.opacity(0.6), radius: 16)
-            Text("SLIDE PUZZLE")
-                .font(Theme.title(38))
-                .foregroundStyle(.white)
-                .tracking(2)
+    private var gearButton: some View {
+        Button { showSettings = true } label: {
+            Image(systemName: "gearshape.fill")
+                .font(.system(size: 17, weight: .bold))
+                .foregroundStyle(Theme.textLight)
+                .frame(width: 42, height: 42)
+                .chunky(radius: 12, depth: 3, fill: Theme.raised, border: 2.5)
         }
-        .padding(.top, 12)
+        .buttonStyle(.plain)
+    }
+
+    private var logo: some View {
+        VStack(spacing: 22) {
+            HStack(spacing: 4) {
+                ForEach(0..<7, id: \.self) { i in
+                    Circle()
+                        .fill(Theme.hueColor(i))
+                        .frame(width: 7, height: 7)
+                        .shadow(color: Theme.hueColor(i), radius: 5)
+                }
+            }
+            Grid(horizontalSpacing: 5, verticalSpacing: 5) {
+                ForEach(0..<3, id: \.self) { row in
+                    GridRow {
+                        ForEach(0..<3, id: \.self) { col in
+                            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                .fill(Theme.hueColor(row * 3 + col))
+                                .frame(width: 18, height: 18)
+                                .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                    .strokeBorder(Theme.outline, lineWidth: 2))
+                        }
+                    }
+                }
+            }
+            VStack(spacing: 8) {
+                Text("SLIDE")
+                    .font(Theme.display(46))
+                    .foregroundStyle(Theme.gold)
+                    .tracking(2)
+                    .hardTextShadow(3)
+                Text("PUZZLE")
+                    .font(Theme.display(18))
+                    .foregroundStyle(Theme.textPrimary)
+                    .tracking(9)
+                    .hardTextShadow(2)
+            }
+        }
     }
 
     private var banner: some View {
-        HStack(spacing: 14) {
-            StatPill(icon: "star.fill", label: "Stars",
-                     value: "\(progress.totalStars)/\(LevelCatalog.maxStars)", highlighted: true)
-            StatPill(icon: "trophy.fill", label: "Score", value: "\(progress.totalScore)")
+        HStack(spacing: 12) {
+            StatPill(dot: Theme.gold, label: "Stars",
+                     value: "\(progress.totalStars)/\(LevelCatalog.maxStars)")
+            StatPill(dot: Theme.red, label: "Score", value: progress.totalScore.formatted(.number))
         }
-        .padding(.bottom, 4)
+    }
+
+    private var buttons: some View {
+        VStack(spacing: 12) {
+            NavigationLink(value: Route.adventure) {
+                Label("Start Adventure", systemImage: "square.grid.2x2.fill")
+            }
+            .buttonStyle(ArcadeButtonStyle(kind: .gold))
+
+            NavigationLink(value: Route.quickPlay) {
+                Label("Quick Play", systemImage: "bolt.fill")
+            }
+            .buttonStyle(ArcadeButtonStyle(kind: .red))
+        }
     }
 }

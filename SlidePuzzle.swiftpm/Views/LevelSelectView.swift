@@ -1,31 +1,49 @@
 import SwiftUI
 
-/// The Adventure map: worlds of level nodes, each showing unlock state and
-/// earned stars. Tapping an unlocked node starts that level.
+/// The Adventure map (design screen 02): chunky world cards, each a 3-col grid of
+/// level nodes with unlock/star state and a red star-gate label when locked.
 struct LevelSelectView: View {
     @Environment(ProgressStore.self) private var progress
+    @Environment(\.dismiss) private var dismiss
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 3)
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
 
     var body: some View {
         ZStack {
             AnimatedBackground()
-            ScrollView {
-                VStack(spacing: 24) {
-                    ForEach(1...LevelCatalog.worlds, id: \.self) { world in
-                        worldSection(world)
+            VStack(spacing: 0) {
+                header
+                ScrollView {
+                    VStack(spacing: 20) {
+                        ForEach(1...LevelCatalog.worlds, id: \.self) { world in
+                            worldCard(world)
+                        }
                     }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 8)
+                    .padding(.bottom, 24)
+                    .frame(maxWidth: 560)
+                    .frame(maxWidth: .infinity)
                 }
-                .padding()
-                .frame(maxWidth: 620)
-                .frame(maxWidth: .infinity)
             }
         }
-        .navigationTitle("Adventure")
-        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .navigationBar)
     }
 
-    private func worldSection(_ world: Int) -> some View {
+    private var header: some View {
+        HStack(spacing: 14) {
+            ArcadeBackButton { dismiss() }
+            Text("Adventure")
+                .font(Theme.display(19))
+                .foregroundStyle(Theme.textPrimary)
+            Spacer()
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+        .padding(.bottom, 6)
+    }
+
+    private func worldCard(_ world: Int) -> some View {
         let levels = LevelCatalog.levels(inWorld: world)
         let gate = levels.first?.requiredStars ?? 0
         let locked = progress.totalStars < gate
@@ -33,13 +51,13 @@ struct LevelSelectView: View {
         return VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("World \(world)")
-                    .font(Theme.rounded(22, .heavy))
-                    .foregroundStyle(Theme.textPrimary)
+                    .font(Theme.display(15))
+                    .foregroundStyle(Theme.gold)
                 Spacer()
                 if gate > 0 && locked {
-                    Label("\(progress.totalStars)/\(gate)", systemImage: "lock.fill")
-                        .font(Theme.rounded(13, .bold))
-                        .foregroundStyle(Theme.danger)
+                    Text("\(progress.totalStars)/\(gate) to unlock")
+                        .font(Theme.label(10, .heavy))
+                        .foregroundStyle(Theme.red)
                 }
             }
 
@@ -56,7 +74,8 @@ struct LevelSelectView: View {
                 }
             }
         }
-        .padding()
-        .card()
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .chunky(radius: 18, depth: 3, fill: Theme.card, border: 2.5)
     }
 }

@@ -29,12 +29,13 @@ struct BoardView: View {
             let tile = (side - spacing * CGFloat(n + 1)) / CGFloat(n)
 
             ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(Theme.surface)
+                RoundedRectangle(cornerRadius: Theme.boardRadius, style: .continuous)
+                    .fill(Theme.card)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .strokeBorder(Theme.hairline, lineWidth: 1)
+                        RoundedRectangle(cornerRadius: Theme.boardRadius, style: .continuous)
+                            .strokeBorder(Theme.outline, lineWidth: 3)
                     )
+                    .shadow(color: Theme.outline, radius: 0, x: 0, y: 4)
                     .frame(width: side, height: side)
 
                 ForEach(0..<(n * n - 1), id: \.self) { home in
