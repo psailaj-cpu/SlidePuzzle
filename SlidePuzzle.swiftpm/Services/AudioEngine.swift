@@ -13,7 +13,7 @@ final class AudioEngine {
     private let format = AVAudioFormat(commonFormat: .pcmFormatFloat32,
                                        sampleRate: 44_100,
                                        channels: 1,
-                                       interleaved: false)
+                                       interleaved: false)!
 
     private var sfxPlayers: [AVAudioPlayerNode] = []
     private var sfxIndex = 0
