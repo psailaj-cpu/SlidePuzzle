@@ -103,7 +103,7 @@ struct RootHomeView: View {
     }
 
     private var buttons: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 14) {
             NavigationLink(value: Route.adventure) {
                 Label("Start Adventure", systemImage: "square.grid.2x2.fill")
             }
