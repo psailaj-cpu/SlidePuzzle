@@ -2,7 +2,8 @@ import SwiftUI
 import UIKit
 
 /// A single puzzle tile: a bright hue-cycled chip with a thick black outline and
-/// a hard offset shadow (or a slice of the picture in image mode).
+/// a hard offset shadow (or a slice of the picture in image mode). The number is
+/// overlaid ON TOP of the shadowed shape so the digit never ghosts.
 struct TileView: View {
     let home: Int          // 0-based home value
     let side: CGFloat
@@ -14,27 +15,31 @@ struct TileView: View {
     private var radius: CGFloat { max(6, side * 0.13) }
 
     var body: some View {
-        content
+        switch mode {
+        case .numbers: numberTile
+        case .image: imageTile
+        }
+    }
+
+    private var numberTile: some View {
+        RoundedRectangle(cornerRadius: radius, style: .continuous)
+            .fill(Theme.tileColor(for: number))
             .frame(width: side, height: side)
             .overlay(
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .strokeBorder(Theme.outline, lineWidth: 2.5)
             )
             .shadow(color: Theme.outline, radius: 0, x: 0, y: 3)
+            .overlay(
+                Text("\(number)")
+                    .font(Theme.display(side * 0.42))
+                    .foregroundStyle(Theme.darkOnBright)
+                    .minimumScaleFactor(0.5)
+            )
     }
 
-    @ViewBuilder private var content: some View {
-        switch mode {
-        case .numbers:
-            RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .fill(Theme.tileColor(for: number))
-                .overlay(
-                    Text("\(number)")
-                        .font(Theme.display(side * 0.42))
-                        .foregroundStyle(Theme.darkOnBright)
-                        .minimumScaleFactor(0.5)
-                )
-        case .image:
+    private var imageTile: some View {
+        Group {
             if home < pieces.count {
                 Image(uiImage: pieces[home])
                     .resizable()
@@ -44,7 +49,13 @@ struct TileView: View {
             } else {
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .fill(Theme.tileColor(for: number))
+                    .frame(width: side, height: side)
             }
         }
+        .overlay(
+            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .strokeBorder(Theme.outline, lineWidth: 2.5)
+        )
+        .shadow(color: Theme.outline, radius: 0, x: 0, y: 3)
     }
 }

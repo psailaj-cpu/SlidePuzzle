@@ -76,10 +76,19 @@ private struct Chunky: ViewModifier {
     var fill: Color
     var border: CGFloat
     func body(content: Content) -> some View {
+        // The fill + border + hard shadow are cast by the SHAPE alone (inside
+        // `.background`), so `content` (text) sits on top and is never included
+        // in the offset shadow — otherwise the text would ghost/double.
         content
-            .background(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(fill))
-            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Theme.outline, lineWidth: border))
-            .shadow(color: Theme.outline, radius: 0, x: 0, y: depth)   // radius 0 → hard "0 Npx 0" shadow
+            .background(
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .fill(fill)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: radius, style: .continuous)
+                            .strokeBorder(Theme.outline, lineWidth: border)
+                    )
+                    .shadow(color: Theme.outline, radius: 0, x: 0, y: depth)   // radius 0 → hard "0 Npx 0" shadow
+            )
     }
 }
 

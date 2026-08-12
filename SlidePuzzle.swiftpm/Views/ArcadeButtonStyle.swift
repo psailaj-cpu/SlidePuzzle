@@ -33,9 +33,17 @@ struct ArcadeButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
             .padding(.horizontal, 20)
-            .background(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(fill))
-            .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(Theme.outline, lineWidth: 3))
-            .shadow(color: Theme.outline, radius: 0, x: 0, y: currentDepth)
+            // Shape casts the fill/border/hard shadow; the label sits on top and
+            // is never shadowed (so the text doesn't ghost/double).
+            .background(
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .fill(fill)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: radius, style: .continuous)
+                            .strokeBorder(Theme.outline, lineWidth: 3)
+                    )
+                    .shadow(color: Theme.outline, radius: 0, x: 0, y: currentDepth)
+            )
             .offset(y: depth - currentDepth)     // sink onto the shadow when pressed
             .animation(.easeOut(duration: 0.06), value: pressed)
             .onChange(of: pressed) { _, now in
