@@ -9,8 +9,10 @@ can build and run it **directly on an iPad — no Mac and no Xcode required**.
 - **Slide Puzzle** — numbered + picture sliding puzzles with an Adventure campaign
   and Quick Play.
 - **Crossword Jam** — a word-connect game: swipe letters in a wheel to form words
-  that fill an interlocking mini-crossword; bonus words earn coins. Levels are
-  **auto-generated** from an embedded word list, so there's a near-endless supply.
+  that fill an interlocking mini-crossword; bonus words earn coins. Beat the
+  **countdown** — each correct word adds 30 seconds — or spend coins on a **Hint**
+  to reveal a letter. Levels are **auto-generated** from an embedded word list, so
+  there's a near-endless supply.
 - **Crossword** — classic clued crossword: *coming soon*.
 
 ## Features

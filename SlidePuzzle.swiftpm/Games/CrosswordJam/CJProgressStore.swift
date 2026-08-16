@@ -51,6 +51,15 @@ final class CJProgressStore {
         persist()
     }
 
+    /// Deducts `amount` coins if affordable; returns whether the spend happened.
+    @discardableResult
+    func spendCoins(_ amount: Int) -> Bool {
+        guard coins >= amount else { return false }
+        coins -= amount
+        persist()
+        return true
+    }
+
     func complete(level: Int) {
         var e = entries[level] ?? LevelProgress(completed: false, foundBonus: [])
         if !e.completed {

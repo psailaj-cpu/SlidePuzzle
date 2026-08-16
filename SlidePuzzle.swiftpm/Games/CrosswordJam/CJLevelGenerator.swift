@@ -43,6 +43,17 @@ enum CJLevelGenerator {
         }
     }
 
+    /// Suggested starting seconds on the countdown, scaled by difficulty. Longer
+    /// base words pack in more target words, so they get a bigger clock. Each
+    /// correct word then adds `CrosswordJamViewModel.timeBonusPerWord` seconds.
+    static func suggestedSeconds(baseLength: Int) -> Int {
+        switch baseLength {
+        case ...5: return 90
+        case 6: return 110
+        default: return 130
+        }
+    }
+
     private static func caps(_ baseLen: Int) -> (maxWords: Int, maxDim: Int) {
         switch baseLen {
         case 5: return (6, 7)

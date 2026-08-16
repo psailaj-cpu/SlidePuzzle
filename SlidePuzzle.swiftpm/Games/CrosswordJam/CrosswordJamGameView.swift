@@ -22,11 +22,11 @@ struct CrosswordJamGameView: View {
             VStack(spacing: 12) {
                 header
                 CJGridView(vm: vm)
-                    .frame(maxWidth: 440, maxHeight: 340)
+                    .frame(maxWidth: 480, maxHeight: 400)
                 Spacer(minLength: 0)
                 banner
                 CJLetterWheel(vm: vm)
-                    .frame(width: 290, height: 290)
+                    .frame(width: 250, height: 250)
                 controls
             }
             .padding(.horizontal, 20)
@@ -55,10 +55,20 @@ struct CrosswordJamGameView: View {
                           onMap: { dismiss() })
                     .transition(.opacity.combined(with: .scale(scale: 0.94)))
             }
+
+            if vm.status == .lost {
+                CJLoseView(found: vm.foundTargetCount,
+                           words: vm.totalTargetCount,
+                           onRetry: retry,
+                           onMap: { dismiss() })
+                    .transition(.opacity.combined(with: .scale(scale: 0.94)))
+            }
         }
         .toolbar(.hidden, for: .navigationBar)
         .animation(.spring(response: 0.35, dampingFraction: 0.82), value: vm.status)
         .onChange(of: vm.flash?.id) { _, _ in showToast() }
+        .onAppear { vm.start() }
+        .onDisappear { vm.stop() }
     }
 
     private var header: some View {
@@ -67,9 +77,11 @@ struct CrosswordJamGameView: View {
                 .font(Theme.display(17))
                 .foregroundStyle(Theme.textPrimary)
                 .frame(maxWidth: .infinity)
-            HStack {
+            HStack(spacing: 8) {
                 ArcadeBackButton { dismiss() }
                 Spacer()
+                StatPill(dot: vm.timeRemaining <= 15 ? Theme.red : Theme.green,
+                         label: "Time", value: vm.timeRemaining.asClock, compact: true)
                 StatPill(dot: Theme.gold, label: "Coins", value: "\(progress.coins)", compact: true)
             }
         }
@@ -97,10 +109,17 @@ struct CrosswordJamGameView: View {
     }
 
     private var controls: some View {
-        Button { vm.shuffleWheel() } label: {
-            Label("Shuffle", systemImage: "shuffle")
+        HStack(spacing: 10) {
+            Button { vm.shuffleWheel() } label: {
+                Label("Shuffle", systemImage: "shuffle")
+            }
+            .buttonStyle(ArcadeButtonStyle(kind: .dark, depth: 4, radius: 14, fontSize: 14))
+
+            Button { vm.hint() } label: {
+                Label("Hint \(CrosswordJamViewModel.hintCost)", systemImage: "lightbulb.fill")
+            }
+            .buttonStyle(ArcadeButtonStyle(kind: .gold, depth: 4, radius: 14, fontSize: 14))
         }
-        .buttonStyle(ArcadeButtonStyle(kind: .dark, depth: 4, radius: 14, fontSize: 14))
         .frame(maxWidth: 290)
     }
 
@@ -108,6 +127,13 @@ struct CrosswordJamGameView: View {
         index += 1
         toast = nil
         vm = CrosswordJamViewModel(level: CJLevelGenerator.generate(index: index))
+        vm.start()
+    }
+
+    private func retry() {
+        toast = nil
+        vm = CrosswordJamViewModel(level: CJLevelGenerator.generate(index: index))
+        vm.start()
     }
 
     private func showToast() {
@@ -118,6 +144,7 @@ struct CrosswordJamGameView: View {
         case .bonus: text = "Bonus! +5"
         case .duplicate: text = "Already found"
         case .invalid: text = "Not a word"
+        case .noCoins: text = "Need \(CrosswordJamViewModel.hintCost) coins"
         case .target: text = ""
         }
         withAnimation { toast = (text, color) }
@@ -155,6 +182,41 @@ private struct CJWinView: View {
 
                 VStack(spacing: 10) {
                     Button(action: onNext) { Label("Next Level", systemImage: "arrow.right") }
+                        .buttonStyle(ArcadeButtonStyle(kind: .gold, depth: 4, radius: 14, fontSize: 14))
+                    Button(action: onMap) { Label("Level Map", systemImage: "square.grid.2x2.fill") }
+                        .buttonStyle(ArcadeButtonStyle(kind: .dark, depth: 4, radius: 14, fontSize: 13))
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 28)
+            .frame(maxWidth: 360)
+            .chunky(radius: 22, depth: 10, fill: Theme.card, border: 3)
+            .padding(28)
+        }
+    }
+}
+
+/// Crossword Jam "out of time" panel.
+private struct CJLoseView: View {
+    let found: Int
+    let words: Int
+    let onRetry: () -> Void
+    let onMap: () -> Void
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.68).ignoresSafeArea()
+
+            VStack(spacing: 16) {
+                Text("TIME'S UP!")
+                    .font(Theme.display(30))
+                    .foregroundStyle(Theme.red)
+                    .hardTextShadow(2)
+
+                StatPill(dot: Theme.green, label: "Words", value: "\(found)/\(words)", compact: true)
+
+                VStack(spacing: 10) {
+                    Button(action: onRetry) { Label("Try Again", systemImage: "arrow.clockwise") }
                         .buttonStyle(ArcadeButtonStyle(kind: .gold, depth: 4, radius: 14, fontSize: 14))
                     Button(action: onMap) { Label("Level Map", systemImage: "square.grid.2x2.fill") }
                         .buttonStyle(ArcadeButtonStyle(kind: .dark, depth: 4, radius: 14, fontSize: 13))

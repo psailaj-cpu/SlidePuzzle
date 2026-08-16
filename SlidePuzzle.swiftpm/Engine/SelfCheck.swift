@@ -94,6 +94,15 @@ enum SelfCheck {
             }
             expect(lvl.targetWords.isDisjoint(with: lvl.bonus), "cj \(index): a word is both target and bonus")
         }
+
+        // Suggested countdown time is positive, sane, and grows with difficulty.
+        let t5 = CJLevelGenerator.suggestedSeconds(baseLength: 5)
+        let t6 = CJLevelGenerator.suggestedSeconds(baseLength: 6)
+        let t7 = CJLevelGenerator.suggestedSeconds(baseLength: 7)
+        for (n, t) in [(5, t5), (6, t6), (7, t7)] {
+            expect(t >= 60 && t <= 180, "cj: suggested time for base \(n) out of band (\(t))")
+        }
+        expect(t5 <= t6 && t6 <= t7, "cj: suggested time should not shrink with difficulty")
     }
 
     /// Progression logic: star monotonicity, catalog integrity, and unlock gating.
