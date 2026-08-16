@@ -7,7 +7,7 @@ import AVFoundation
 final class AudioEngine {
     static let shared = AudioEngine()
 
-    enum SoundEffect: Hashable { case slide, tap, illegal, win, unlock }
+    enum SoundEffect: Hashable { case slide, tap, illegal, win, unlock, correct, bonus }
 
     private let engine = AVAudioEngine()
     private let format = AVAudioFormat(commonFormat: .pcmFormatFloat32,
@@ -165,6 +165,8 @@ final class AudioEngine {
         buffers[.illegal] = SoundSynth.render(format: format, notes: [N(freq: 200, dur: 0.08), N(freq: 150, dur: 0.10)], wave: .square, volume: 0.4)
         buffers[.win] = SoundSynth.render(format: format, notes: [N(freq: 523, dur: 0.12), N(freq: 659, dur: 0.12), N(freq: 784, dur: 0.12), N(freq: 1047, dur: 0.20)], wave: .square, volume: 0.5)
         buffers[.unlock] = SoundSynth.render(format: format, notes: [N(freq: 392, dur: 0.10), N(freq: 523, dur: 0.10), N(freq: 659, dur: 0.14)], wave: .triangle, volume: 0.5)
+        buffers[.correct] = SoundSynth.render(format: format, notes: [N(freq: 659, dur: 0.08), N(freq: 880, dur: 0.12)], wave: .triangle, volume: 0.5)
+        buffers[.bonus] = SoundSynth.render(format: format, notes: [N(freq: 784, dur: 0.07), N(freq: 988, dur: 0.07), N(freq: 1319, dur: 0.14)], wave: .triangle, volume: 0.5)
 
         starBuffers = [660.0, 830.0, 990.0].compactMap { freq in
             SoundSynth.render(format: format, notes: [N(freq: freq, dur: 0.18)], wave: .triangle, volume: 0.55)

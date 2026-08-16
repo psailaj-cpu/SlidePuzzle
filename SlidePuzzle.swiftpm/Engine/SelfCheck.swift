@@ -40,6 +40,7 @@ enum SelfCheck {
         }
 
         checkProgression { condition, message in expect(condition, message) }
+        checkCrosswordJam { condition, message in expect(condition, message) }
 
         if failures.isEmpty {
             print("[SelfCheck] ✅ all logic checks passed")
@@ -52,6 +53,49 @@ enum SelfCheck {
     }
 
     #if DEBUG
+    /// Crossword Jam: word list parses, and generated levels are valid, connected,
+    /// and consistent with the solution grid.
+    private static func checkCrosswordJam(_ expect: (Bool, String) -> Void) {
+        expect(CJWordList.all.count > 1000, "cj: word list too small (\(CJWordList.all.count))")
+
+        for index in 1...30 {
+            let lvl = CJLevelGenerator.generate(index: index)
+            expect(lvl.placed.count >= 4, "cj \(index): only \(lvl.placed.count) words placed")
+
+            // Wheel letters can form every placed + bonus word.
+            var avail: [Character: Int] = [:]
+            for ch in lvl.wheelLetters { avail[ch, default: 0] += 1 }
+            func formable(_ w: String) -> Bool {
+                var need: [Character: Int] = [:]
+                for ch in w { need[ch, default: 0] += 1; if need[ch]! > (avail[ch] ?? 0) { return false } }
+                return true
+            }
+
+            var occupied = Set<CJPoint>()
+            for (i, pw) in lvl.placed.enumerated() {
+                expect(CJWordList.all.contains(pw.word), "cj \(index): '\(pw.word)' not in dictionary")
+                expect(formable(pw.word), "cj \(index): '\(pw.word)' not formable from wheel")
+                // Grid letters agree with the word at each cell.
+                let chars = Array(pw.word)
+                for (k, p) in pw.cells.enumerated() {
+                    let inBounds = p.row >= 0 && p.row < lvl.rows && p.col >= 0 && p.col < lvl.cols
+                    expect(inBounds, "cj \(index): '\(pw.word)' out of bounds")
+                    if inBounds {
+                        expect(lvl.solution[p.row][p.col] == chars[k],
+                               "cj \(index): grid letter mismatch for '\(pw.word)'")
+                    }
+                }
+                // Connectivity: every word after the first shares a cell with an earlier one.
+                if i > 0 {
+                    let shares = pw.cells.contains { occupied.contains($0) }
+                    expect(shares, "cj \(index): '\(pw.word)' is disconnected")
+                }
+                occupied.formUnion(pw.cells)
+            }
+            expect(lvl.targetWords.isDisjoint(with: lvl.bonus), "cj \(index): a word is both target and bonus")
+        }
+    }
+
     /// Progression logic: star monotonicity, catalog integrity, and unlock gating.
     private static func checkProgression(_ expect: (Bool, String) -> Void) {
         let all = LevelCatalog.all

@@ -1,59 +1,45 @@
 import SwiftUI
 
-/// The home hub (design screen 01): logo, stars/score banner, and the two big
-/// arcade buttons. Owns the app's NavigationStack and destinations.
-struct RootHomeView: View {
+/// The Slide Puzzle game's home: logo, stars/score banner, and Adventure / Quick
+/// Play. Pushed from the arcade hub, so it has a back button (no NavigationStack
+/// or Settings of its own — the hub owns those).
+struct SlidePuzzleHomeView: View {
     private enum Route: Hashable { case adventure, quickPlay }
 
     @Environment(ProgressStore.self) private var progress
-    @State private var showSettings = false
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
-            ZStack {
-                AnimatedBackground()
+        ZStack {
+            AnimatedBackground()
 
-                VStack(spacing: 0) {
-                    HStack {
-                        Spacer()
-                        gearButton
-                    }
+            VStack(spacing: 0) {
+                HStack {
+                    ArcadeBackButton { dismiss() }
                     Spacer()
-                    logo
-                    banner.padding(.top, 24)
-                    Spacer()
-                    buttons
                 }
-                .padding(.horizontal, 26)
-                .padding(.top, 16)
-                .padding(.bottom, 8)
-                .frame(maxWidth: 460)
-                .frame(maxWidth: .infinity)
+                Spacer()
+                logo
+                banner.padding(.top, 24)
+                Spacer()
+                buttons
             }
-            .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: Route.self) { route in
-                switch route {
-                case .adventure: LevelSelectView()
-                case .quickPlay: QuickPlayView()
-                }
-            }
-            .navigationDestination(for: GameConfig.self) { config in
-                GameView(config: config)
-            }
-            .sheet(isPresented: $showSettings) { SettingsView() }
+            .padding(.horizontal, 26)
+            .padding(.top, 16)
+            .padding(.bottom, 8)
+            .frame(maxWidth: 460)
+            .frame(maxWidth: .infinity)
         }
-        .preferredColorScheme(.dark)
-    }
-
-    private var gearButton: some View {
-        Button { showSettings = true } label: {
-            Image(systemName: "gearshape.fill")
-                .font(.system(size: 17, weight: .bold))
-                .foregroundStyle(Theme.textLight)
-                .frame(width: 42, height: 42)
-                .chunky(radius: 12, depth: 3, fill: Theme.raised, border: 2.5)
+        .toolbar(.hidden, for: .navigationBar)
+        .navigationDestination(for: Route.self) { route in
+            switch route {
+            case .adventure: LevelSelectView()
+            case .quickPlay: QuickPlayView()
+            }
         }
-        .buttonStyle(.plain)
+        .navigationDestination(for: GameConfig.self) { config in
+            GameView(config: config)
+        }
     }
 
     private var logo: some View {
@@ -81,15 +67,9 @@ struct RootHomeView: View {
             }
             VStack(spacing: 8) {
                 Text("SLIDE")
-                    .font(Theme.display(46))
-                    .foregroundStyle(Theme.gold)
-                    .tracking(2)
-                    .hardTextShadow(3)
+                    .font(Theme.display(46)).foregroundStyle(Theme.gold).tracking(2).hardTextShadow(3)
                 Text("PUZZLE")
-                    .font(Theme.display(18))
-                    .foregroundStyle(Theme.textPrimary)
-                    .tracking(9)
-                    .hardTextShadow(2)
+                    .font(Theme.display(18)).foregroundStyle(Theme.textPrimary).tracking(9).hardTextShadow(2)
             }
         }
     }

@@ -1,14 +1,23 @@
-# Slide Puzzle
+# Arcade (Slide Puzzle + Crossword Jam)
 
-A native **SwiftUI** arcade sliding-puzzle game for **iPhone and iPad**, packaged
-as a **Swift Playgrounds App Playground** so you can build and run it **directly
-on an iPad — no Mac and no Xcode required**.
+A native **SwiftUI** puzzle **arcade** for **iPhone and iPad** — a home hub that
+launches multiple games — packaged as a **Swift Playgrounds App Playground** so you
+can build and run it **directly on an iPad — no Mac and no Xcode required**.
+
+## Games
+
+- **Slide Puzzle** — numbered + picture sliding puzzles with an Adventure campaign
+  and Quick Play.
+- **Crossword Jam** — a word-connect game: swipe letters in a wheel to form words
+  that fill an interlocking mini-crossword; bonus words earn coins. Levels are
+  **auto-generated** from an embedded word list, so there's a near-endless supply.
+- **Crossword** — classic clued crossword: *coming soon*.
 
 ## Features
 
-- **Adventure campaign** — 18 levels across 3 worlds, with **star ratings**
-  (1–3 per solve), a **points score**, sequential unlocks, and **star-gated
-  worlds**.
+- **Adventure campaign** (Slide Puzzle) — 18 levels across 3 worlds, with **star
+  ratings** (1–3 per solve), a **points score**, sequential unlocks, and
+  **star-gated worlds**.
 - **Quick Play** — free choice of mode, artwork, and grid size, with best scores.
 - **Two puzzle types:** classic numbered 15-puzzle and picture puzzles.
 - **Three sizes:** 3×3 (Easy), 4×4 (Medium), 5×5 (Hard).
@@ -82,8 +91,14 @@ well-formed, and unlock/gating behaves.
 ```
 SlidePuzzle.swiftpm/
 ├── Package.swift              # App Playground manifest (iOS 17, iPhone + iPad)
-├── App/SlidePuzzleApp.swift   # @main; runs SelfCheck + starts audio
-├── Models/                    # Pure logic — no UIKit
+├── App/SlidePuzzleApp.swift   # @main; root GameHubView; runs SelfCheck + starts audio
+├── Games/CrosswordJam/        # Word-connect game
+│   ├── CJWordList.swift       #   embedded curated dictionary
+│   ├── SeededRNG.swift · CJModels.swift
+│   ├── CJLevelGenerator.swift #   seeded generator + interlocking layout
+│   ├── CrosswordJamViewModel.swift · CJProgressStore.swift
+│   └── CJGridView · CJLetterWheel · CrosswordJamGameView · CrosswordJamHomeView
+├── Models/                    # Slide-puzzle pure logic — no UIKit
 │   ├── Board.swift            #   tiles, blank, move legality, isSolved
 │   ├── Difficulty.swift · PuzzleMode.swift · PuzzleArtwork.swift
 │   ├── Level.swift · LevelCatalog.swift · StarRating.swift · LevelResult.swift
@@ -99,7 +114,7 @@ SlidePuzzle.swiftpm/
 │   ├── Settings.swift · Haptics.swift
 ├── Support/                   # Theme tokens, hex colors, time formatting
 └── Views/
-    ├── RootHomeView.swift · LevelSelectView.swift · LevelNodeView.swift
+    ├── GameHubView.swift · SlidePuzzleHomeView.swift · LevelSelectView.swift · LevelNodeView.swift
     ├── QuickPlayView.swift · GameView.swift · BoardView.swift · TileView.swift
     ├── WinOverlay.swift · SettingsView.swift
     └── AnimatedBackground.swift · ConfettiView.swift · StarRatingView.swift
