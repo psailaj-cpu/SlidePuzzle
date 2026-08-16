@@ -22,11 +22,11 @@ struct CrosswordJamGameView: View {
             VStack(spacing: 12) {
                 header
                 CJGridView(vm: vm)
-                    .frame(maxWidth: 480, maxHeight: 400)
+                    .frame(maxWidth: 520, maxHeight: 460)
                 Spacer(minLength: 0)
                 banner
                 CJLetterWheel(vm: vm)
-                    .frame(width: 250, height: 250)
+                    .frame(width: 210, height: 210)
                 controls
             }
             .padding(.horizontal, 20)
