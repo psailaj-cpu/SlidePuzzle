@@ -4,8 +4,9 @@ import SwiftUI
 /// never crowds the glyph against the text).
 struct ArcadeLabelStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 14) {
             configuration.icon
+                .imageScale(.small)
             configuration.title
         }
     }
