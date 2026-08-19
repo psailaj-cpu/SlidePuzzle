@@ -13,9 +13,14 @@ struct GameView: View {
     @State private var pieces: [UIImage] = []
     @State private var fullImage: UIImage?
 
-    init(config: GameConfig) {
+    /// Called once when the puzzle is solved (used by the Adventure world to award
+    /// a stage star). Nil for standalone play.
+    private let onWin: (() -> Void)?
+
+    init(config: GameConfig, onWin: (() -> Void)? = nil) {
         _config = State(initialValue: config)
         _vm = State(initialValue: GameViewModel(config: config))
+        self.onWin = onWin
     }
 
     var body: some View {
@@ -45,6 +50,9 @@ struct GameView: View {
         .toolbar(.hidden, for: .navigationBar)
         .animation(.spring(response: 0.35, dampingFraction: 0.82), value: vm.status)
         .task(id: config) { buildPiecesIfNeeded() }
+        .onChange(of: vm.status) { _, status in
+            if status == .won { onWin?() }
+        }
     }
 
     private var title: String {

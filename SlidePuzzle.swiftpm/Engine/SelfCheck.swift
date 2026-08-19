@@ -41,6 +41,7 @@ enum SelfCheck {
 
         checkProgression { condition, message in expect(condition, message) }
         checkCrosswordJam { condition, message in expect(condition, message) }
+        checkAdventure { condition, message in expect(condition, message) }
 
         if failures.isEmpty {
             print("[SelfCheck] ✅ all logic checks passed")
@@ -103,6 +104,57 @@ enum SelfCheck {
             expect(t >= 60 && t <= 180, "cj: suggested time for base \(n) out of band (\(t))")
         }
         expect(t5 <= t6 && t6 <= t7, "cj: suggested time should not shrink with difficulty")
+    }
+
+    /// Adventure world: stage↔game alternation, launch-input validity, and the
+    /// star/town economy (idempotent stage clears, star spending, town cap).
+    private static func checkAdventure(_ expect: (Bool, String) -> Void) {
+        // Stage → game alternation and valid launch inputs.
+        for stage in 1...20 {
+            let slide = AdventureModels.stageIsSlide(stage)
+            expect(slide == (stage % 2 == 1), "adv: stage \(stage) parity wrong")
+            if slide {
+                let cfg = AdventureModels.slideConfig(for: stage)
+                expect(cfg.level == nil, "adv: slide stage \(stage) must be a bespoke config (level == nil)")
+            } else {
+                let idx = AdventureModels.crosswordIndex(for: stage)
+                expect(idx >= 1, "adv: crossword index for stage \(stage) must be >= 1 (got \(idx))")
+            }
+        }
+
+        // Isolated store — never touches real adventure progress.
+        let suite = "com.slidepuzzle.selfcheck.adventure"
+        let defaults = UserDefaults(suiteName: suite) ?? .standard
+        defaults.removePersistentDomain(forName: suite)
+        let store = AdventureStore(defaults: defaults)
+
+        expect(store.currentStage == 1 && store.stars == 0 && store.completedTasks == 0,
+               "adv: fresh store should start at stage 1 with nothing earned")
+        expect(store.nextIsSlide, "adv: stage 1 should be a slide puzzle")
+
+        // Only the current stage can be cleared (no skipping / double-awarding).
+        store.clearStage(2)
+        expect(store.stars == 0 && store.currentStage == 1, "adv: clearing a non-current stage must no-op")
+        store.clearStage(1)
+        expect(store.stars == 1 && store.currentStage == 2, "adv: clearing stage 1 should award a star and advance")
+        store.clearStage(1)
+        expect(store.stars == 1, "adv: re-clearing an old stage must not re-award")
+
+        // Star spending fixes town props and is bounded by stars + task count.
+        expect(store.fixNextTask(), "adv: should be able to spend the earned star")
+        expect(store.stars == 0 && store.completedTasks == 1, "adv: fixing should spend a star and add a task")
+        expect(!store.fixNextTask(), "adv: cannot fix with zero stars")
+
+        // Fill the town and confirm it caps.
+        var stage = store.currentStage
+        for _ in 0..<(ArcadeTown.taskCount + 4) {
+            store.clearStage(stage); stage += 1
+            _ = store.fixNextTask()
+        }
+        expect(store.completedTasks == ArcadeTown.taskCount, "adv: town should cap at \(ArcadeTown.taskCount)")
+        expect(store.townComplete && store.nextTaskIndex == nil, "adv: completed town should report done")
+
+        defaults.removePersistentDomain(forName: suite)
     }
 
     /// Progression logic: star monotonicity, catalog integrity, and unlock gating.

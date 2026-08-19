@@ -1,52 +1,37 @@
 import SwiftUI
 
-/// The arcade hub — the app's root. Owns the single NavigationStack, the dark
-/// color scheme, and the Settings sheet. Lists the games; each tile pushes that
+/// The Free Play menu — a list of the games to play standalone. Pushed onto the
+/// root NavigationStack (owned by `AdventureHomeView`); each tile pushes that
 /// game's own home screen.
 struct GameHubView: View {
     private enum Game: Hashable { case slidePuzzle, crosswordJam }
 
-    @State private var showSettings = false
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
-            ZStack {
-                AnimatedBackground()
-                VStack(spacing: 0) {
-                    HStack { Spacer(); gearButton }
-                    Spacer()
-                    title
-                    Spacer(minLength: 28)
-                    tiles
-                    Spacer()
-                }
-                .padding(.horizontal, 26)
-                .padding(.top, 16)
-                .padding(.bottom, 12)
-                .frame(maxWidth: 520)
-                .frame(maxWidth: .infinity)
+        ZStack {
+            AnimatedBackground()
+            VStack(spacing: 0) {
+                HStack { ArcadeBackButton { dismiss() }; Spacer() }
+                Spacer()
+                title
+                Spacer(minLength: 28)
+                tiles
+                Spacer()
             }
-            .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: Game.self) { game in
-                switch game {
-                case .slidePuzzle: SlidePuzzleHomeView()
-                case .crosswordJam: CrosswordJamHomeView()
-                }
+            .padding(.horizontal, 26)
+            .padding(.top, 16)
+            .padding(.bottom, 12)
+            .frame(maxWidth: 520)
+            .frame(maxWidth: .infinity)
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .navigationDestination(for: Game.self) { game in
+            switch game {
+            case .slidePuzzle: SlidePuzzleHomeView()
+            case .crosswordJam: CrosswordJamHomeView()
             }
-            .sheet(isPresented: $showSettings) { SettingsView() }
         }
-        .preferredColorScheme(.dark)
-    }
-
-    private var gearButton: some View {
-        Button { showSettings = true } label: {
-            Image(systemName: "gearshape.fill")
-                .font(.system(size: 17, weight: .bold))
-                .foregroundStyle(Theme.textLight)
-                .frame(width: 42, height: 42)
-                .chunky(radius: 12, depth: 3, fill: Theme.raised, border: 2.5)
-        }
-        .buttonStyle(.plain)
     }
 
     private var title: some View {
@@ -59,7 +44,7 @@ struct GameHubView: View {
             }
             Text("ARCADE")
                 .font(Theme.display(44)).foregroundStyle(Theme.gold).tracking(4).hardTextShadow(3)
-            Text("PICK A GAME")
+            Text("FREE PLAY")
                 .font(Theme.label(13, .heavy)).foregroundStyle(Theme.textSecondary).tracking(4)
         }
     }

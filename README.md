@@ -1,8 +1,19 @@
 # Arcade (Slide Puzzle + Crossword Jam)
 
-A native **SwiftUI** puzzle **arcade** for **iPhone and iPad** — a home hub that
-launches multiple games — packaged as a **Swift Playgrounds App Playground** so you
-can build and run it **directly on an iPad — no Mac and no Xcode required**.
+A native **SwiftUI** puzzle **arcade** for **iPhone and iPad** — a single
+**Adventure** world where every stage is a *different* game, packaged as a **Swift
+Playgrounds App Playground** so you can build and run it **directly on an iPad — no
+Mac and no Xcode required**.
+
+## Adventure — the world
+
+The app opens on **Arcade Town**, a scene you rebuild piece by piece (Gardenscapes
+style). Tap **Play** to take on the next **stage**; stages **alternate games** —
+odd stages are Slide Puzzle, even stages are Crossword Jam. Clearing a stage earns
+a **star**; back in town the next broken prop glows, and you **tap to spend** the
+star and watch it get fixed (moon, arcade cabinets, a neon marquee, a street lamp,
+a fountain, bunting…). The whole scene is drawn from SwiftUI shapes — no art files.
+Prefer to just play one game? **Free Play** opens either game standalone.
 
 ## Games
 
@@ -93,7 +104,12 @@ well-formed, and unlock/gating behaves.
 ```
 SlidePuzzle.swiftpm/
 ├── Package.swift              # App Playground manifest (iOS 17, iPhone + iPad)
-├── App/SlidePuzzleApp.swift   # @main; root GameHubView; runs SelfCheck + starts audio
+├── App/SlidePuzzleApp.swift   # @main; root AdventureHomeView; runs SelfCheck + starts audio
+├── Games/Adventure/           # The world: alternating-game stages + Arcade Town
+│   ├── AdventureModels.swift  #   stage→game mapping + town task catalog
+│   ├── AdventureStore.swift   #   journey progress: cleared stages, stars, town
+│   ├── ArcadeTownView.swift   #   the procedural rebuildable scene
+│   ├── AdventureStageView.swift · AdventureHomeView.swift
 ├── Games/CrosswordJam/        # Word-connect game
 │   ├── CJWordList.swift       #   embedded curated dictionary
 │   ├── SeededRNG.swift · CJModels.swift

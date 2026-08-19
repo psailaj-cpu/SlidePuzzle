@@ -12,10 +12,11 @@ struct SlidePuzzleApp: App {
 
     var body: some Scene {
         WindowGroup {
-            GameHubView()
+            AdventureHomeView()
                 .environment(ScoreStore.shared)
                 .environment(ProgressStore.shared)
                 .environment(CJProgressStore.shared)
+                .environment(AdventureStore.shared)
         }
     }
 }

@@ -10,9 +10,17 @@ struct CrosswordJamGameView: View {
     @State private var vm: CrosswordJamViewModel
     @State private var toast: (text: String, color: Color)?
 
-    init(index: Int) {
+    /// When false (Adventure world), the win panel offers only "Back to Town"
+    /// instead of advancing to the next Crossword Jam level in place.
+    private let advanceInGame: Bool
+    /// Called once when the level is solved (used by the Adventure world).
+    private let onWin: (() -> Void)?
+
+    init(index: Int, advanceInGame: Bool = true, onWin: (() -> Void)? = nil) {
         _index = State(initialValue: index)
         _vm = State(initialValue: CrosswordJamViewModel(level: CJLevelGenerator.generate(index: index)))
+        self.advanceInGame = advanceInGame
+        self.onWin = onWin
     }
 
     var body: some View {
@@ -51,7 +59,7 @@ struct CrosswordJamGameView: View {
                           words: vm.totalTargetCount,
                           bonus: vm.foundBonus.count,
                           coins: progress.coins,
-                          onNext: goToNext,
+                          onNext: advanceInGame ? goToNext : nil,
                           onMap: { dismiss() })
                     .transition(.opacity.combined(with: .scale(scale: 0.94)))
             }
@@ -67,6 +75,9 @@ struct CrosswordJamGameView: View {
         .toolbar(.hidden, for: .navigationBar)
         .animation(.spring(response: 0.35, dampingFraction: 0.82), value: vm.status)
         .onChange(of: vm.flash?.id) { _, _ in showToast() }
+        .onChange(of: vm.status) { _, status in
+            if status == .won { onWin?() }
+        }
         .onAppear { vm.start() }
         .onDisappear { vm.stop() }
     }
@@ -160,7 +171,7 @@ private struct CJWinView: View {
     let words: Int
     let bonus: Int
     let coins: Int
-    let onNext: () -> Void
+    let onNext: (() -> Void)?
     let onMap: () -> Void
 
     var body: some View {
@@ -181,10 +192,15 @@ private struct CJWinView: View {
                 }
 
                 VStack(spacing: 10) {
-                    Button(action: onNext) { Label("Next Level", systemImage: "arrow.right") }
-                        .buttonStyle(ArcadeButtonStyle(kind: .gold, depth: 4, radius: 14, fontSize: 14))
-                    Button(action: onMap) { Label("Level Map", systemImage: "square.grid.2x2.fill") }
-                        .buttonStyle(ArcadeButtonStyle(kind: .dark, depth: 4, radius: 14, fontSize: 13))
+                    if let onNext {
+                        Button(action: onNext) { Label("Next Level", systemImage: "arrow.right") }
+                            .buttonStyle(ArcadeButtonStyle(kind: .gold, depth: 4, radius: 14, fontSize: 14))
+                        Button(action: onMap) { Label("Level Map", systemImage: "square.grid.2x2.fill") }
+                            .buttonStyle(ArcadeButtonStyle(kind: .dark, depth: 4, radius: 14, fontSize: 13))
+                    } else {
+                        Button(action: onMap) { Label("Back to Town", systemImage: "building.2.fill") }
+                            .buttonStyle(ArcadeButtonStyle(kind: .gold, depth: 4, radius: 14, fontSize: 14))
+                    }
                 }
             }
             .padding(.horizontal, 24)
