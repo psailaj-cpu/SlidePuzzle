@@ -56,10 +56,10 @@ struct SlidePuzzleHomeView: View {
                 ForEach(0..<3, id: \.self) { row in
                     GridRow {
                         ForEach(0..<3, id: \.self) { col in
-                            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            Rectangle()
                                 .fill(Theme.hueColor(row * 3 + col))
-                                .frame(width: 18, height: 18)
-                                .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                .frame(width: 20, height: 20)
+                                .overlay(Rectangle()
                                     .strokeBorder(Theme.outline, lineWidth: 2))
                         }
                     }
@@ -67,9 +67,9 @@ struct SlidePuzzleHomeView: View {
             }
             VStack(spacing: 8) {
                 Text("SLIDE")
-                    .font(Theme.display(46)).foregroundStyle(Theme.gold).tracking(2).hardTextShadow(3)
+                    .font(Theme.display(56)).foregroundStyle(Theme.red).tracking(-1)
                 Text("PUZZLE")
-                    .font(Theme.display(18)).foregroundStyle(Theme.textPrimary).tracking(9).hardTextShadow(2)
+                    .font(Theme.display(18)).foregroundStyle(Theme.textPrimary).tracking(9)
             }
         }
     }
@@ -87,12 +87,12 @@ struct SlidePuzzleHomeView: View {
             NavigationLink(value: Route.adventure) {
                 Label("Start Adventure", systemImage: "square.grid.2x2.fill")
             }
-            .buttonStyle(ArcadeButtonStyle(kind: .gold))
+            .buttonStyle(ArcadeButtonStyle(kind: .red))
 
             NavigationLink(value: Route.quickPlay) {
                 Label("Quick Play", systemImage: "bolt.fill")
             }
-            .buttonStyle(ArcadeButtonStyle(kind: .red))
+            .buttonStyle(ArcadeButtonStyle(kind: .gold))
         }
     }
 }

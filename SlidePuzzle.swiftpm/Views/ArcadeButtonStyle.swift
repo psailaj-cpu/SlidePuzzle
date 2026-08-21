@@ -36,11 +36,13 @@ struct ArcadeButtonStyle: ButtonStyle {
             .padding(.horizontal, 20)
             // Shape casts the fill/border/hard shadow; the label sits on top and
             // is never shadowed (so the text doesn't ghost/double).
+            // Square corners (neubrutalist): the `radius` param is kept for API
+            // compatibility but the design uses hard 90° corners.
             .background(
-                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                Rectangle()
                     .fill(fill)
                     .overlay(
-                        RoundedRectangle(cornerRadius: radius, style: .continuous)
+                        Rectangle()
                             .strokeBorder(Theme.outline, lineWidth: 3)
                     )
                     .shadow(color: Theme.outline, radius: 0, x: 0, y: currentDepth)
@@ -55,19 +57,23 @@ struct ArcadeButtonStyle: ButtonStyle {
             }
     }
 
+    // Design button roles (enum case names kept for call-site compatibility):
+    //   .red  → primary red CTA (paper text)
+    //   .gold → secondary "paper" button (ink text)
+    //   .dark → ink button (paper text)
     private var fill: Color {
         switch kind {
-        case .gold: return Theme.gold
+        case .gold: return Theme.raised     // paper
         case .red: return Theme.red
-        case .dark: return Theme.raised
+        case .dark: return Theme.boardFrame // ink
         }
     }
 
     private var textColor: Color {
         switch kind {
-        case .gold: return Theme.darkOnBright
-        case .red: return .white
-        case .dark: return Theme.textPrimary
+        case .gold: return Theme.textPrimary  // ink on paper
+        case .red: return Theme.textLight      // paper on red
+        case .dark: return Theme.textLight     // paper on ink
         }
     }
 }

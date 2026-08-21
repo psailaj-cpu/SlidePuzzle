@@ -63,10 +63,10 @@ struct CrosswordJamHomeView: View {
 
     private func nodeFace(_ i: Int, completed: Bool, locked: Bool) -> some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            Rectangle()
                 .fill(locked ? Theme.locked : (completed ? Theme.gold : Theme.raised))
                 .aspectRatio(1, contentMode: .fit)
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.outline, lineWidth: 2.5))
+                .overlay(Rectangle().strokeBorder(Theme.outline, lineWidth: 2.5))
                 .shadow(color: Theme.outline, radius: 0, x: 0, y: locked ? 0 : 3)
 
             if locked {

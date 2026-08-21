@@ -57,7 +57,7 @@ struct ArcadeTownView: View {
         VStack(spacing: 0) {
             Spacer()
             ZStack(alignment: .top) {
-                Rectangle().fill(Theme.raised)
+                Rectangle().fill(Theme.boardFrame)
                 Rectangle().fill(Theme.outline).frame(height: 3)
             }
             .frame(height: h * 0.16)

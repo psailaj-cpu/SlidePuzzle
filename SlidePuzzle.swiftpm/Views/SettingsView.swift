@@ -30,7 +30,7 @@ struct SettingsView: View {
                 }
             }
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
         .onChange(of: music) { _, _ in AudioEngine.shared.applyMusicSetting() }
         .onChange(of: volume) { _, newValue in AudioEngine.shared.setVolume(newValue) }
         .onChange(of: sfx) { _, isOn in if isOn { AudioEngine.shared.play(.tap) } }
@@ -38,11 +38,11 @@ struct SettingsView: View {
 
     private var header: some View {
         HStack {
-            Text("Settings").font(Theme.display(19)).foregroundStyle(Theme.textPrimary)
+            Text("SETTINGS").font(Theme.display(22)).foregroundStyle(Theme.textPrimary)
             Spacer()
-            Button("Done") { dismiss() }
+            Button("DONE") { dismiss() }
                 .font(Theme.display(14))
-                .foregroundStyle(Theme.gold)
+                .foregroundStyle(Theme.red)
                 .buttonStyle(.plain)
         }
         .padding(.horizontal, 20)
@@ -58,7 +58,7 @@ struct SettingsView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .chunky(radius: 14, depth: 3, fill: Theme.card, border: 2.5)
+        .chunky(radius: 0, depth: 4, fill: Theme.card, border: 2.5)
     }
 
     private var volumeRow: some View {
@@ -68,6 +68,6 @@ struct SettingsView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .chunky(radius: 14, depth: 3, fill: Theme.card, border: 2.5)
+        .chunky(radius: 0, depth: 4, fill: Theme.card, border: 2.5)
     }
 }

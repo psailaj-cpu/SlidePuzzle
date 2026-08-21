@@ -34,9 +34,11 @@ Prefer to just play one game? **Free Play** opens either game standalone.
 - **Quick Play** — free choice of mode, artwork, and grid size, with best scores.
 - **Two puzzle types:** classic numbered 15-puzzle and picture puzzles.
 - **Three sizes:** 3×3 (Easy), 4×4 (Medium), 5×5 (Hard).
-- **Chunky arcade look** — a design imported from Claude Design: dark navy +
-  gold palette, near-black outlines with hard "3D" offset shadows, hue-cycled
-  tiles, springy slides, confetti + animated stars on a win.
+- **Light neubrutalist look** — a design imported from Claude Design (`Arcade
+  Puzzle Screens`): off-white "paper", near-black ink outlines, **square corners**,
+  hard **downward** offset shadows, a heavy grotesque display face (Archivo,
+  approximated with the system font — the app stays asset-free), red as the lead
+  accent, hue-cycled tiles, springy slides, and a full-bleed red results screen.
 - **Audio** — procedural chiptune sound effects and a background music loop, with
   a **Settings** screen (music / SFX / haptics toggles + volume). Drop in your own
   music track anytime (see below).

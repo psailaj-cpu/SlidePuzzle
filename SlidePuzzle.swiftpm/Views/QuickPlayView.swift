@@ -69,13 +69,13 @@ struct QuickPlayView: View {
                 ForEach(PuzzleArtwork.all) { art in
                     let selected = art == artwork
                     VStack(spacing: 5) {
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        Rectangle()
                             .fill(Color(hex: art.startHex))
                             .frame(width: 54, height: 54)
-                            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .overlay(Rectangle()
                                 .strokeBorder(Theme.outline, lineWidth: 2.5))
-                            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .strokeBorder(Theme.gold, lineWidth: selected ? 2.5 : 0)
+                            .overlay(Rectangle()
+                                .strokeBorder(Theme.red, lineWidth: selected ? 3 : 0)
                                 .padding(-4))
                         Text(art.name)
                             .font(Theme.label(10, .semibold))

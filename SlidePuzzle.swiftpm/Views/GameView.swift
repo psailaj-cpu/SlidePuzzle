@@ -34,6 +34,7 @@ struct GameView: View {
                     vm.tapTile(at: index)
                 }
                 .frame(maxWidth: 560, maxHeight: 560)
+                progressBar
                 controls
             }
             .padding(.horizontal, 20)
@@ -91,11 +92,41 @@ struct GameView: View {
         }
     }
 
+    /// Fraction of tiles currently in their home position (0...1).
+    private var solvedFraction: Double {
+        let tiles = vm.board.tiles
+        let total = tiles.count - 1
+        guard total > 0 else { return 0 }
+        var correct = 0
+        for (i, v) in tiles.enumerated() where v != Board.blank && v == i { correct += 1 }
+        return Double(correct) / Double(total)
+    }
+
+    private var progressBar: some View {
+        HStack(spacing: 12) {
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(Theme.inset)
+                    Rectangle().fill(Theme.red)
+                        .frame(width: max(0, geo.size.width * solvedFraction))
+                }
+                .overlay(Rectangle().strokeBorder(Theme.outline, lineWidth: 2.5))
+            }
+            .frame(height: 16)
+            .animation(.easeOut(duration: 0.25), value: solvedFraction)
+
+            Text("\(Int(solvedFraction * 100))% SOLVED")
+                .font(Theme.label(11, .heavy)).tracking(1)
+                .foregroundStyle(Theme.textPrimary)
+                .fixedSize()
+        }
+    }
+
     private var controls: some View {
         Button { vm.restart() } label: {
-            Label("New Shuffle", systemImage: "arrow.triangle.2.circlepath")
+            Label("Shuffle", systemImage: "arrow.triangle.2.circlepath")
         }
-        .buttonStyle(ArcadeButtonStyle(kind: .dark, depth: 4, radius: 14, fontSize: 14))
+        .buttonStyle(ArcadeButtonStyle(kind: .gold, depth: 4, radius: 14, fontSize: 14))
     }
 
     @ViewBuilder private var winOverlay: some View {

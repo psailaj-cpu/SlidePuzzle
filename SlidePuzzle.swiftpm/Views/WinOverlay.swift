@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The win panel (design screen 05): a chunky modal with SOLVED!, animated stars,
-/// a rolling score, stat pills, and Next/Retry/Map (Adventure) or Play Again/Home
-/// (Quick Play). Confetti bursts behind it.
+/// The results screen (design 04): a full-bleed red takeover with SOLVED, a star
+/// row, a paper score card, an "unlocked" banner, and Next/Retry/Map (Adventure)
+/// or Play Again/Home (Quick Play). Confetti bursts behind it.
 struct WinOverlay: View {
     let stars: Int?           // Adventure: 0...3; Quick Play: nil
     let score: Int?           // Adventure score; nil for Quick Play
@@ -17,76 +17,104 @@ struct WinOverlay: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.68).ignoresSafeArea()
+            Theme.red.ignoresSafeArea()
             ConfettiView().ignoresSafeArea()
 
-            VStack(spacing: 14) {
-                Text("SOLVED!")
-                    .font(Theme.display(28))
-                    .foregroundStyle(Theme.gold)
-                    .hardTextShadow(2)
+            VStack(alignment: .leading, spacing: 22) {
+                Text("SOLVED")
+                    .font(Theme.display(64))
+                    .foregroundStyle(Theme.textLight)
+                    .tracking(-2)
 
                 if let stars {
-                    StarRatingView(earned: stars, size: 30, spacing: 10, animated: true, playSound: true)
-                }
-
-                if let score {
-                    VStack(spacing: 2) {
-                        Text("SCORE")
-                            .font(Theme.label(10, .heavy))
-                            .foregroundStyle(Theme.textSecondary)
-                            .tracking(2)
-                        Text(shownScore.formatted(.number))
-                            .font(Theme.display(34))
-                            .foregroundStyle(Theme.gold)
-                            .contentTransition(.numericText())
+                    HStack(spacing: 8) {
+                        ForEach(0..<3, id: \.self) { i in
+                            Image(systemName: i < stars ? "star.fill" : "star")
+                                .font(.system(size: 34, weight: .bold))
+                                .foregroundStyle(i < stars ? Theme.gold : Theme.textLight)
+                        }
                     }
-                    .onAppear { withAnimation(.easeOut(duration: 0.9)) { shownScore = score } }
                 }
 
-                HStack(spacing: 10) {
-                    StatPill(dot: Theme.gold, label: "Moves", value: "\(moves)", compact: true)
-                    StatPill(dot: Theme.blue, label: "Time", value: time, compact: true)
-                }
+                scoreCard
 
                 if unlockedNext {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 10) {
                         Image(systemName: "checkmark")
-                        Text("New level unlocked")
+                            .font(.system(size: 15, weight: .black))
+                        Text("LEVEL UNLOCKED").tracking(1)
                     }
-                    .font(Theme.label(12, .heavy))
-                    .foregroundStyle(Theme.red)
+                    .font(Theme.display(13))
+                    .foregroundStyle(Theme.darkOnBright)
+                    .padding(.horizontal, 16).padding(.vertical, 12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .chunky(radius: 0, depth: 0, fill: Theme.gold, border: 3)
                 }
 
-                buttons.padding(.top, 4)
+                Spacer(minLength: 8)
+                buttons
             }
-            .padding(.horizontal, 22)
-            .padding(.vertical, 26)
-            .frame(maxWidth: 360)
-            .chunky(radius: 22, depth: 10, fill: Theme.card, border: 3)
-            .padding(28)
+            .padding(.horizontal, 26)
+            .padding(.top, 70)
+            .padding(.bottom, 46)
+            .frame(maxWidth: 460)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
     }
 
-    @ViewBuilder private var buttons: some View {
-        VStack(spacing: 9) {
-            if let onNext {
-                Button(action: onNext) { Label("Next Level", systemImage: "arrow.right") }
-                    .buttonStyle(ArcadeButtonStyle(kind: .gold, depth: 4, radius: 14, fontSize: 14))
-            } else {
-                Button(action: onRetry) { Label("Play Again", systemImage: "arrow.clockwise") }
-                    .buttonStyle(ArcadeButtonStyle(kind: .gold, depth: 4, radius: 14, fontSize: 14))
+    private var scoreCard: some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("SCORE")
+                    .font(Theme.label(11, .heavy)).tracking(2)
+                    .foregroundStyle(Theme.textSecondary)
+                Text(score != nil ? shownScore.formatted(.number) : "—")
+                    .font(Theme.display(48))
+                    .foregroundStyle(Theme.textPrimary)
+                    .contentTransition(.numericText())
             }
-            HStack(spacing: 9) {
-                if onNext != nil {
-                    Button(action: onRetry) { Label("Retry", systemImage: "arrow.clockwise") }
-                        .buttonStyle(ArcadeButtonStyle(kind: .dark, depth: 4, radius: 14, fontSize: 13))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(18)
+            .overlay(alignment: .bottom) { Rectangle().fill(Theme.outline).frame(height: 3) }
+
+            HStack(spacing: 0) {
+                statCell("MOVES", "\(moves)")
+                Rectangle().fill(Theme.outline).frame(width: 2)
+                statCell("TIME", time)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .chunky(radius: 0, depth: 6, fill: Theme.card, border: 3)
+        .onAppear {
+            if let score { withAnimation(.easeOut(duration: 0.9)) { shownScore = score } }
+        }
+    }
+
+    private func statCell(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(label).font(Theme.label(10, .heavy)).tracking(1.5).foregroundStyle(Theme.textSecondary)
+            Text(value).font(Theme.display(22)).foregroundStyle(Theme.textPrimary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+    }
+
+    @ViewBuilder private var buttons: some View {
+        VStack(spacing: 10) {
+            if let onNext {
+                Button(action: onNext) { Label("NEXT LEVEL", systemImage: "arrow.right") }
+                    .buttonStyle(ArcadeButtonStyle(kind: .gold, depth: 5, radius: 0, fontSize: 16))
+                HStack(spacing: 10) {
+                    Button(action: onRetry) { Label("RETRY", systemImage: "arrow.clockwise") }
+                        .buttonStyle(ArcadeButtonStyle(kind: .red, depth: 5, radius: 0, fontSize: 13))
+                    Button(action: onHome) { Label("MAP", systemImage: "square.grid.2x2.fill") }
+                        .buttonStyle(ArcadeButtonStyle(kind: .red, depth: 5, radius: 0, fontSize: 13))
                 }
-                Button(action: onHome) {
-                    Label(onNext == nil ? "Home" : "Map",
-                          systemImage: onNext == nil ? "house.fill" : "square.grid.2x2.fill")
-                }
-                .buttonStyle(ArcadeButtonStyle(kind: .dark, depth: 4, radius: 14, fontSize: 13))
+            } else {
+                Button(action: onRetry) { Label("PLAY AGAIN", systemImage: "arrow.clockwise") }
+                    .buttonStyle(ArcadeButtonStyle(kind: .gold, depth: 5, radius: 0, fontSize: 16))
+                Button(action: onHome) { Label("HOME", systemImage: "house.fill") }
+                    .buttonStyle(ArcadeButtonStyle(kind: .red, depth: 5, radius: 0, fontSize: 13))
             }
         }
     }

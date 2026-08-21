@@ -13,14 +13,11 @@ struct ArcadeSegmented<T: Hashable>: View {
                 let selected = option == selection
                 Text(title(option))
                     .font(Theme.display(12))
-                    .foregroundStyle(selected ? Theme.darkOnBright : Theme.textSecondary)
+                    .foregroundStyle(selected ? Theme.textLight : Theme.textPrimary)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 9)
+                    .padding(.vertical, 10)
                     .padding(.horizontal, 4)
-                    .background(
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .fill(selected ? Theme.gold : Color.clear)
-                    )
+                    .background(selected ? Theme.red : Color.clear)
                     .contentShape(Rectangle())
                     .onTapGesture {
                         if option != selection {
@@ -31,25 +28,26 @@ struct ArcadeSegmented<T: Hashable>: View {
                     }
             }
         }
-        .padding(4)
-        .background(RoundedRectangle(cornerRadius: Theme.pillRadius, style: .continuous).fill(Theme.inset))
-        .overlay(RoundedRectangle(cornerRadius: Theme.pillRadius, style: .continuous).strokeBorder(Theme.outline, lineWidth: 2))
+        .background(Rectangle().fill(Theme.inset))
+        .overlay(Rectangle().strokeBorder(Theme.outline, lineWidth: 2.5))
     }
 }
 
-/// A pill toggle: blue track + right knob when on, grey + left knob when off.
+/// A square toggle: red track + right paper knob when on, grey + left knob off.
 struct ArcadeToggle: View {
     @Binding var isOn: Bool
     var body: some View {
-        Capsule()
-            .fill(isOn ? Theme.blue : Theme.toggleOff)
-            .frame(width: 48, height: 28)
-            .overlay(Capsule().strokeBorder(Theme.outline, lineWidth: 2))
+        Rectangle()
+            .fill(isOn ? Theme.red : Theme.toggleOff)
+            .frame(width: 54, height: 30)
+            .overlay(Rectangle().strokeBorder(Theme.outline, lineWidth: 2.5))
             .overlay(alignment: isOn ? .trailing : .leading) {
-                Circle().fill(Color(hex: "#F8F8F8")).frame(width: 20, height: 20).padding(2)
+                Rectangle().fill(Theme.card)
+                    .overlay(Rectangle().strokeBorder(Theme.outline, lineWidth: 2))
+                    .frame(width: 20, height: 20).padding(3)
             }
             .animation(.easeOut(duration: 0.15), value: isOn)
-            .contentShape(Capsule())
+            .contentShape(Rectangle())
             .onTapGesture {
                 isOn.toggle()
                 Haptics.shared.tap()
@@ -58,7 +56,7 @@ struct ArcadeToggle: View {
     }
 }
 
-/// A draggable slider (0...1) with an inset track, gold fill, and a bordered knob.
+/// A draggable slider (0...1): inset track, red fill, and a gold square knob.
 struct ArcadeSlider: View {
     @Binding var value: Double
     var body: some View {
@@ -66,21 +64,21 @@ struct ArcadeSlider: View {
             let w = geo.size.width
             let clamped = min(1, max(0, value))
             ZStack(alignment: .leading) {
-                Capsule().fill(Theme.inset).frame(height: 8)
-                    .overlay(Capsule().strokeBorder(Theme.outline, lineWidth: 2))
-                Capsule().fill(Theme.gold).frame(width: max(8, w * clamped), height: 8)
-                Circle().fill(Color(hex: "#F8F8F8")).frame(width: 18, height: 18)
-                    .overlay(Circle().strokeBorder(Theme.outline, lineWidth: 2))
+                Rectangle().fill(Theme.inset).frame(height: 14)
+                    .overlay(Rectangle().strokeBorder(Theme.outline, lineWidth: 2.5))
+                Rectangle().fill(Theme.red).frame(width: max(8, w * clamped), height: 14)
+                Rectangle().fill(Theme.gold).frame(width: 18, height: 26)
+                    .overlay(Rectangle().strokeBorder(Theme.outline, lineWidth: 2.5))
                     .offset(x: max(0, min(w - 18, w * clamped - 9)))
             }
-            .frame(height: 20)
+            .frame(height: 26)
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { g in value = min(1, max(0, g.location.x / max(1, w))) }
             )
         }
-        .frame(height: 20)
+        .frame(height: 26)
     }
 }
 

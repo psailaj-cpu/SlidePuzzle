@@ -43,7 +43,7 @@ struct GameHubView: View {
                 }
             }
             Text("ARCADE")
-                .font(Theme.display(44)).foregroundStyle(Theme.gold).tracking(4).hardTextShadow(3)
+                .font(Theme.display(44)).foregroundStyle(Theme.red).tracking(2)
             Text("FREE PLAY")
                 .font(Theme.label(13, .heavy)).foregroundStyle(Theme.textSecondary).tracking(4)
         }
@@ -79,10 +79,10 @@ private struct GameTile: View {
     var body: some View {
         HStack(spacing: 16) {
             ZStack {
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                Rectangle()
                     .fill(locked ? Theme.locked : tint)
                     .frame(width: 56, height: 56)
-                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.outline, lineWidth: 2.5))
+                    .overlay(Rectangle().strokeBorder(Theme.outline, lineWidth: 2.5))
                 Image(systemName: locked ? "lock.fill" : icon)
                     .font(.system(size: 24, weight: .bold))
                     .foregroundStyle(locked ? Theme.textTertiary : Theme.darkOnBright)

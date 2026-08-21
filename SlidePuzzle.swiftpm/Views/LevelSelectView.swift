@@ -33,10 +33,14 @@ struct LevelSelectView: View {
     private var header: some View {
         HStack(spacing: 14) {
             ArcadeBackButton { dismiss() }
-            Text("Adventure")
-                .font(Theme.display(19))
+            Text("ADVENTURE")
+                .font(Theme.display(22))
                 .foregroundStyle(Theme.textPrimary)
             Spacer()
+            HStack(spacing: 6) {
+                Image(systemName: "star.fill").font(.system(size: 14, weight: .bold)).foregroundStyle(Theme.gold)
+                Text("\(progress.totalStars)").font(Theme.display(15)).foregroundStyle(Theme.textPrimary)
+            }
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
@@ -50,9 +54,9 @@ struct LevelSelectView: View {
 
         return VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("World \(world)")
+                Text("WORLD \(world)")
                     .font(Theme.display(15))
-                    .foregroundStyle(Theme.gold)
+                    .foregroundStyle(Theme.textPrimary)
                 Spacer()
                 if gate > 0 && locked {
                     Text("\(progress.totalStars)/\(gate) to unlock")
@@ -76,6 +80,6 @@ struct LevelSelectView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .chunky(radius: 18, depth: 3, fill: Theme.card, border: 2.5)
+        .chunky(radius: 0, depth: 4, fill: Theme.card, border: 2.5)
     }
 }

@@ -19,9 +19,8 @@ struct StarRatingView: View {
             ForEach(0..<total, id: \.self) { i in
                 let filled = i < displayed
                 Image(systemName: filled ? "star.fill" : "star")
-                    .font(.system(size: size))
-                    .foregroundStyle(filled ? Theme.gold : Color.white.opacity(0.15))
-                    .shadow(color: filled ? Theme.gold.opacity(0.7) : .clear, radius: 10)
+                    .font(.system(size: size, weight: .bold))
+                    .foregroundStyle(filled ? Theme.gold : Theme.outline.opacity(0.22))
                     .scaleEffect(filled ? 1 : 0.85)
                     .symbolEffect(.bounce, value: displayed == i + 1)
                     .animation(.spring(response: 0.3, dampingFraction: 0.5), value: displayed)

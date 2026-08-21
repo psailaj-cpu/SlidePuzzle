@@ -31,7 +31,7 @@ struct CJGridView: View {
     private func cellView(_ r: Int, _ c: Int, _ size: CGFloat) -> some View {
         if let letter = vm.level.solution[r][c] {
             let show = vm.isRevealed(row: r, col: c)
-            let radius = max(4, size * 0.16)
+            let radius: CGFloat = 0
             RoundedRectangle(cornerRadius: radius, style: .continuous)
                 .fill(show ? Theme.gold : Theme.inset)
                 .frame(width: size, height: size)

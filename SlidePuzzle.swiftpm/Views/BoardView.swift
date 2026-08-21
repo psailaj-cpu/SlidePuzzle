@@ -30,12 +30,12 @@ struct BoardView: View {
 
             ZStack(alignment: .topLeading) {
                 RoundedRectangle(cornerRadius: Theme.boardRadius, style: .continuous)
-                    .fill(Theme.card)
+                    .fill(Theme.boardFrame)
                     .overlay(
                         RoundedRectangle(cornerRadius: Theme.boardRadius, style: .continuous)
                             .strokeBorder(Theme.outline, lineWidth: 3)
                     )
-                    .shadow(color: Theme.outline, radius: 0, x: 0, y: 4)
+                    .shadow(color: Theme.outline, radius: 0, x: 0, y: 5)
                     .frame(width: side, height: side)
 
                 ForEach(0..<(n * n - 1), id: \.self) { home in

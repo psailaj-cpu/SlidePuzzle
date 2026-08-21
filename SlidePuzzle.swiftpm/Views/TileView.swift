@@ -12,7 +12,7 @@ struct TileView: View {
     let gridSize: Int
 
     private var number: Int { home + 1 }
-    private var radius: CGFloat { max(6, side * 0.13) }
+    private var radius: CGFloat { 0 }   // square (neubrutalist)
 
     var body: some View {
         switch mode {
@@ -33,7 +33,7 @@ struct TileView: View {
             .overlay(
                 Text("\(number)")
                     .font(Theme.display(side * 0.42))
-                    .foregroundStyle(Theme.darkOnBright)
+                    .foregroundStyle(Theme.tileTextColor(for: number))
                     .minimumScaleFactor(0.5)
             )
     }

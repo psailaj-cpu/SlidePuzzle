@@ -39,7 +39,7 @@ struct AdventureHomeView: View {
             .navigationDestination(for: FreePlayRoute.self) { _ in GameHubView() }
             .sheet(isPresented: $showSettings) { SettingsView() }
         }
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(.light)
     }
 
     private var canFix: Bool { adventure.stars > 0 && adventure.nextTaskIndex != nil }
@@ -50,7 +50,7 @@ struct AdventureHomeView: View {
         ZStack {
             VStack(spacing: 2) {
                 Text("ARCADE TOWN")
-                    .font(Theme.display(24)).foregroundStyle(Theme.gold).tracking(2).hardTextShadow(2)
+                    .font(Theme.display(24)).foregroundStyle(Theme.red).tracking(1)
                 Text(hintText)
                     .font(Theme.label(11, .heavy)).foregroundStyle(Theme.textSecondary).tracking(2)
             }
@@ -72,7 +72,7 @@ struct AdventureHomeView: View {
                 Label("Play · Stage \(adventure.currentStage)",
                       systemImage: adventure.nextIsSlide ? "square.grid.3x3.fill" : "a.circle.fill")
             }
-            .buttonStyle(ArcadeButtonStyle(kind: .gold, depth: 5, radius: 16, fontSize: 17))
+            .buttonStyle(ArcadeButtonStyle(kind: .red, depth: 5, radius: 16, fontSize: 17))
 
             NavigationLink(value: FreePlayRoute()) {
                 Label("Free Play", systemImage: "gamecontroller.fill")
@@ -86,9 +86,9 @@ struct AdventureHomeView: View {
         Button { showSettings = true } label: {
             Image(systemName: "gearshape.fill")
                 .font(.system(size: 17, weight: .bold))
-                .foregroundStyle(Theme.textLight)
+                .foregroundStyle(Theme.textPrimary)
                 .frame(width: 42, height: 42)
-                .chunky(radius: 12, depth: 3, fill: Theme.raised, border: 2.5)
+                .chunky(radius: 0, depth: 3, fill: Theme.raised, border: 2.5)
         }
         .buttonStyle(.plain)
     }

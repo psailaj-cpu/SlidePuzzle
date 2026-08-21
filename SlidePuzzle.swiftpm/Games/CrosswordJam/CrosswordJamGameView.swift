@@ -124,7 +124,7 @@ struct CrosswordJamGameView: View {
             Button { vm.shuffleWheel() } label: {
                 Label("Shuffle", systemImage: "shuffle")
             }
-            .buttonStyle(ArcadeButtonStyle(kind: .dark, depth: 4, radius: 14, fontSize: 14))
+            .buttonStyle(ArcadeButtonStyle(kind: .gold, depth: 4, radius: 14, fontSize: 14))
 
             Button { vm.hint() } label: {
                 Label("Hint \(CrosswordJamViewModel.hintCost)", systemImage: "lightbulb.fill")
@@ -176,13 +176,13 @@ private struct CJWinView: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.68).ignoresSafeArea()
+            Theme.outline.opacity(0.55).ignoresSafeArea()
             ConfettiView().ignoresSafeArea()
 
             VStack(spacing: 16) {
                 Text("SOLVED!")
                     .font(Theme.display(30))
-                    .foregroundStyle(Theme.gold)
+                    .foregroundStyle(Theme.red)
                     .hardTextShadow(2)
 
                 HStack(spacing: 10) {
@@ -196,17 +196,17 @@ private struct CJWinView: View {
                         Button(action: onNext) { Label("Next Level", systemImage: "arrow.right") }
                             .buttonStyle(ArcadeButtonStyle(kind: .gold, depth: 4, radius: 14, fontSize: 14))
                         Button(action: onMap) { Label("Level Map", systemImage: "square.grid.2x2.fill") }
-                            .buttonStyle(ArcadeButtonStyle(kind: .dark, depth: 4, radius: 14, fontSize: 13))
+                            .buttonStyle(ArcadeButtonStyle(kind: .red, depth: 4, radius: 14, fontSize: 13))
                     } else {
                         Button(action: onMap) { Label("Back to Town", systemImage: "building.2.fill") }
-                            .buttonStyle(ArcadeButtonStyle(kind: .gold, depth: 4, radius: 14, fontSize: 14))
+                            .buttonStyle(ArcadeButtonStyle(kind: .red, depth: 4, radius: 14, fontSize: 14))
                     }
                 }
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 28)
             .frame(maxWidth: 360)
-            .chunky(radius: 22, depth: 10, fill: Theme.card, border: 3)
+            .chunky(radius: 0, depth: 8, fill: Theme.card, border: 3)
             .padding(28)
         }
     }
@@ -221,7 +221,7 @@ private struct CJLoseView: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.68).ignoresSafeArea()
+            Theme.outline.opacity(0.55).ignoresSafeArea()
 
             VStack(spacing: 16) {
                 Text("TIME'S UP!")
@@ -233,15 +233,15 @@ private struct CJLoseView: View {
 
                 VStack(spacing: 10) {
                     Button(action: onRetry) { Label("Try Again", systemImage: "arrow.clockwise") }
-                        .buttonStyle(ArcadeButtonStyle(kind: .gold, depth: 4, radius: 14, fontSize: 14))
+                        .buttonStyle(ArcadeButtonStyle(kind: .red, depth: 4, radius: 14, fontSize: 14))
                     Button(action: onMap) { Label("Level Map", systemImage: "square.grid.2x2.fill") }
-                        .buttonStyle(ArcadeButtonStyle(kind: .dark, depth: 4, radius: 14, fontSize: 13))
+                        .buttonStyle(ArcadeButtonStyle(kind: .gold, depth: 4, radius: 14, fontSize: 13))
                 }
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 28)
             .frame(maxWidth: 360)
-            .chunky(radius: 22, depth: 10, fill: Theme.card, border: 3)
+            .chunky(radius: 0, depth: 8, fill: Theme.card, border: 3)
             .padding(28)
         }
     }

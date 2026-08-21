@@ -25,6 +25,6 @@ struct StatPill: View {
         .frame(maxWidth: stretch ? CGFloat.infinity : nil, alignment: .leading)
         .padding(.horizontal, compact ? 10 : 13)
         .padding(.vertical, 9)
-        .chunky(radius: Theme.pillRadius, depth: 2, fill: Theme.inset, border: 2)
+        .chunky(radius: Theme.pillRadius, depth: 3, fill: Theme.card, border: 2.5)
     }
 }
